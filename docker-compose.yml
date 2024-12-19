@@ -2,6 +2,6 @@ services:
   microservice:
     build: ./microservices
     ports:
-      - "8080:5000"
+      - "8085:5000"
     environment:
       - PORT=5000
