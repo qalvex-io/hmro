@@ -11,20 +11,32 @@ class PrometheusCollector:
     Returns CPU and memory usage as percentages (0-100).
     """
 
-    def __init__(self, url="http://localhost:9090", cpu_limit=1.0, memory_limit_mb=512):
+    def __init__(self, url="http://localhost:9090", cpu_limit=1.0, memory_limit_mb=512, timeout=10):
         self.url = url
         self.api_url = f"{url}/api/v1/query"
         self.cpu_limit = cpu_limit
         self.memory_limit_bytes = memory_limit_mb * 1024 * 1024
+        self.timeout = timeout
 
     def collect(self, query):
         """Execute a PromQL query and return results."""
         try:
-            response = requests.get(self.api_url, params={"query": query})
+            response = requests.get(
+                self.api_url,
+                params={"query": query},
+                timeout=self.timeout
+            )
             response.raise_for_status()
             data = response.json()
             if data["status"] == "success":
-                return data["data"]["result"]
+                results = data["data"]["result"]
+                if not results:
+                    logger.debug(f"Empty result for query: {query}")
+                return results
+            logger.warning(f"Query returned status: {data['status']}")
+            return []
+        except requests.Timeout:
+            logger.error(f"Prometheus query timed out after {self.timeout}s")
             return []
         except requests.RequestException as e:
             logger.error(f"Prometheus query failed: {e}")
