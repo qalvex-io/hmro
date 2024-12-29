@@ -15,8 +15,25 @@ class KubernetesActuator:
             config.load_kube_config()
         self.apps_v1 = client.AppsV1Api()
 
+    def deployment_exists(self, deployment_name):
+        """Check if a deployment exists."""
+        try:
+            self.apps_v1.read_namespaced_deployment(
+                name=deployment_name,
+                namespace=self.namespace
+            )
+            return True
+        except client.ApiException as e:
+            if e.status == 404:
+                return False
+            raise
+
     def scale(self, deployment_name, replicas):
         """Scale a deployment to the specified number of replicas."""
+        if not self.deployment_exists(deployment_name):
+            logger.error(f"Deployment {deployment_name} not found in {self.namespace}")
+            return False
+
         try:
             deployment = self.apps_v1.read_namespaced_deployment(
                 name=deployment_name,
