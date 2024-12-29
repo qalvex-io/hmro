@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 class KubernetesActuator:
     """Executes scaling decisions on Kubernetes deployments."""
 
-    def __init__(self, namespace="default"):
+    def __init__(self, namespace="hmro"):
         self.namespace = namespace
         try:
             config.load_incluster_config()

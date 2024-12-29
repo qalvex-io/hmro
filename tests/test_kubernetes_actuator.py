@@ -9,7 +9,7 @@ class TestKubernetesActuator:
     def test_init_default_namespace(self, mock_client, mock_config):
         mock_config.load_incluster_config.side_effect = Exception()
         actuator = KubernetesActuator()
-        assert actuator.namespace == "default"
+        assert actuator.namespace == "hmro"
 
     @patch('optimizer.actuators.kubernetes.config')
     @patch('optimizer.actuators.kubernetes.client')
