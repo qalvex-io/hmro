@@ -1,5 +1,12 @@
-import requests
 import logging
+from typing import Optional, List, Any
+
+import requests
+
+from optimizer.config import (
+    DEFAULT_PROMETHEUS_URL, DEFAULT_TIMEOUT,
+    DEFAULT_CPU_LIMIT, DEFAULT_MEMORY_LIMIT_MB
+)
 
 logger = logging.getLogger(__name__)
 
@@ -9,16 +16,28 @@ class PrometheusCollector:
 
     Uses process_* metrics exported by prometheus_client.
     Returns CPU and memory usage as percentages (0-100).
+
+    Attributes:
+        url: Prometheus server URL.
+        timeout: Request timeout in seconds.
+        cpu_limit: CPU limit in cores for percentage calculation.
+        memory_limit_bytes: Memory limit in bytes.
     """
 
-    def __init__(self, url="http://localhost:9090", cpu_limit=1.0, memory_limit_mb=512, timeout=10):
+    def __init__(
+        self,
+        url: str = DEFAULT_PROMETHEUS_URL,
+        cpu_limit: float = DEFAULT_CPU_LIMIT,
+        memory_limit_mb: int = DEFAULT_MEMORY_LIMIT_MB,
+        timeout: int = DEFAULT_TIMEOUT
+    ):
         self.url = url
         self.api_url = f"{url}/api/v1/query"
         self.cpu_limit = cpu_limit
         self.memory_limit_bytes = memory_limit_mb * 1024 * 1024
         self.timeout = timeout
 
-    def collect(self, query):
+    def collect(self, query: str) -> List[Any]:
         """Execute a PromQL query and return results."""
         try:
             response = requests.get(
@@ -42,7 +61,7 @@ class PrometheusCollector:
             logger.error(f"Prometheus query failed: {e}")
             return []
 
-    def get_cpu_usage(self, job="microservice"):
+    def get_cpu_usage(self, job: str = "microservice") -> Optional[float]:
         """Get CPU usage as percentage (0-100).
 
         Uses process_cpu_seconds_total from prometheus_client.
@@ -55,7 +74,7 @@ class PrometheusCollector:
             return min(percentage, 100.0)
         return None
 
-    def get_memory_usage(self, job="microservice"):
+    def get_memory_usage(self, job: str = "microservice") -> Optional[float]:
         """Get memory usage as percentage (0-100).
 
         Uses process_resident_memory_bytes from prometheus_client.
