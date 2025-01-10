@@ -1,0 +1,52 @@
+import time
+import logging
+from .collectors import PrometheusCollector
+from .algorithms import RuleBasedOptimizer
+from .actuators import KubernetesActuator
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+class OptimizationLoop:
+    """Main optimization loop that ties collector, algorithm and actuator."""
+
+    def __init__(self, deployment_name, interval=30):
+        self.deployment_name = deployment_name
+        self.interval = interval
+        self.collector = PrometheusCollector()
+        self.algorithm = RuleBasedOptimizer()
+        self.actuator = KubernetesActuator()
+
+    def run_once(self):
+        """Run a single optimization cycle."""
+        cpu = self.collector.get_cpu_usage()
+        memory = self.collector.get_memory_usage()
+        replicas = self.actuator.get_replicas(self.deployment_name)
+
+        if replicas is None:
+            logger.error(f"Could not get replicas for {self.deployment_name}")
+            return
+
+        logger.info(f"Metrics: CPU={cpu}%, Memory={memory}%, Replicas={replicas}")
+
+        decision = self.algorithm.decide(cpu, memory, replicas)
+
+        if decision["action"] != "no_action":
+            logger.info(f"Scaling: {decision['action']} -> {decision['replicas']}")
+            self.actuator.scale(self.deployment_name, decision["replicas"])
+
+    def run(self):
+        """Run the optimization loop continuously."""
+        logger.info(f"Starting optimization loop for {self.deployment_name}")
+        while True:
+            try:
+                self.run_once()
+            except Exception as e:
+                logger.error(f"Error in optimization loop: {e}")
+            time.sleep(self.interval)
+
+
+if __name__ == "__main__":
+    loop = OptimizationLoop("test-microservice")
+    loop.run()

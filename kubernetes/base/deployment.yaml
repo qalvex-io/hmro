@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-microservice
+  namespace: hmro
+  labels:
+    app: test-microservice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-microservice
+  template:
+    metadata:
+      labels:
+        app: test-microservice
+    spec:
+      containers:
+      - name: test-microservice
+        image: test-microservice:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 5000
+        env:
+        - name: PORT
+          value: "5000"
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 10

@@ -1,0 +1,61 @@
+{
+  "timestamp": "2024-12-30T19:05:04.829516Z",
+  "tests": [
+    {
+      "name": "collector",
+      "passed": true,
+      "data": {
+        "cpu": 0.1034429253659293,
+        "memory": 4.58526611328125
+      }
+    },
+    {
+      "name": "algorithm",
+      "passed": true,
+      "data": {
+        "decisions": [
+          {
+            "action": "scale_down",
+            "replicas": 2,
+            "reason": "low_load"
+          },
+          {
+            "action": "scale_up",
+            "replicas": 3,
+            "reason": "high_cpu"
+          },
+          {
+            "action": "no_action",
+            "replicas": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "actuator",
+      "passed": true,
+      "data": {
+        "deployment_exists": true,
+        "replicas": 1
+      }
+    },
+    {
+      "name": "full_loop",
+      "passed": true,
+      "data": {
+        "metrics": {
+          "cpu": 0.10344292536592933,
+          "memory": 4.58526611328125,
+          "replicas": 1
+        },
+        "decision": {
+          "action": "scale_down",
+          "replicas": 1,
+          "reason": "low_load"
+        }
+      }
+    }
+  ],
+  "passed": 4,
+  "failed": 0
+}

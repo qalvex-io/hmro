@@ -1,1 +1,6 @@
-# Core dependencies will be added as needed
+# Core dependencies
+requests==2.32.3
+kubernetes==31.0.0
+
+# Development
+pytest==8.3.4
