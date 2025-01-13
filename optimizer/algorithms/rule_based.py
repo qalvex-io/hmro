@@ -48,6 +48,15 @@ class RuleBasedOptimizer:
         Returns:
             Dict with 'action', 'replicas', and optionally 'reason'.
         """
+        # Handle zero or below-minimum replicas
+        if current_replicas < self.min_replicas:
+            logger.warning(f"Replicas {current_replicas} below min, scaling to {self.min_replicas}")
+            return {
+                "action": "scale_up",
+                "replicas": self.min_replicas,
+                "reason": "below_minimum"
+            }
+
         if cpu_usage is None:
             logger.warning("CPU usage is None, no action")
             return {"action": "no_action", "replicas": current_replicas}
