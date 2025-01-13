@@ -1,0 +1,208 @@
+{
+  "experiment": "threshold_tuning",
+  "start_time": "2025-01-10T14:36:28.619704",
+  "end_time": "2025-01-10T14:36:28.619815",
+  "duration_seconds": 0.000111,
+  "results": [
+    {
+      "upper_threshold": 70,
+      "lower_threshold": 10,
+      "scale_ups": 3,
+      "scale_downs": 0,
+      "no_actions": 10,
+      "final_replicas": 5
+    },
+    {
+      "upper_threshold": 70,
+      "lower_threshold": 15,
+      "scale_ups": 3,
+      "scale_downs": 0,
+      "no_actions": 10,
+      "final_replicas": 5
+    },
+    {
+      "upper_threshold": 70,
+      "lower_threshold": 20,
+      "scale_ups": 3,
+      "scale_downs": 1,
+      "no_actions": 9,
+      "final_replicas": 4
+    },
+    {
+      "upper_threshold": 70,
+      "lower_threshold": 25,
+      "scale_ups": 3,
+      "scale_downs": 2,
+      "no_actions": 8,
+      "final_replicas": 3
+    },
+    {
+      "upper_threshold": 70,
+      "lower_threshold": 30,
+      "scale_ups": 3,
+      "scale_downs": 3,
+      "no_actions": 7,
+      "final_replicas": 2
+    },
+    {
+      "upper_threshold": 75,
+      "lower_threshold": 10,
+      "scale_ups": 2,
+      "scale_downs": 0,
+      "no_actions": 11,
+      "final_replicas": 4
+    },
+    {
+      "upper_threshold": 75,
+      "lower_threshold": 15,
+      "scale_ups": 2,
+      "scale_downs": 0,
+      "no_actions": 11,
+      "final_replicas": 4
+    },
+    {
+      "upper_threshold": 75,
+      "lower_threshold": 20,
+      "scale_ups": 2,
+      "scale_downs": 1,
+      "no_actions": 10,
+      "final_replicas": 3
+    },
+    {
+      "upper_threshold": 75,
+      "lower_threshold": 25,
+      "scale_ups": 2,
+      "scale_downs": 2,
+      "no_actions": 9,
+      "final_replicas": 2
+    },
+    {
+      "upper_threshold": 75,
+      "lower_threshold": 30,
+      "scale_ups": 2,
+      "scale_downs": 3,
+      "no_actions": 8,
+      "final_replicas": 1
+    },
+    {
+      "upper_threshold": 80,
+      "lower_threshold": 10,
+      "scale_ups": 2,
+      "scale_downs": 0,
+      "no_actions": 11,
+      "final_replicas": 4
+    },
+    {
+      "upper_threshold": 80,
+      "lower_threshold": 15,
+      "scale_ups": 2,
+      "scale_downs": 0,
+      "no_actions": 11,
+      "final_replicas": 4
+    },
+    {
+      "upper_threshold": 80,
+      "lower_threshold": 20,
+      "scale_ups": 2,
+      "scale_downs": 1,
+      "no_actions": 10,
+      "final_replicas": 3
+    },
+    {
+      "upper_threshold": 80,
+      "lower_threshold": 25,
+      "scale_ups": 2,
+      "scale_downs": 2,
+      "no_actions": 9,
+      "final_replicas": 2
+    },
+    {
+      "upper_threshold": 80,
+      "lower_threshold": 30,
+      "scale_ups": 2,
+      "scale_downs": 3,
+      "no_actions": 8,
+      "final_replicas": 1
+    },
+    {
+      "upper_threshold": 85,
+      "lower_threshold": 10,
+      "scale_ups": 1,
+      "scale_downs": 0,
+      "no_actions": 12,
+      "final_replicas": 3
+    },
+    {
+      "upper_threshold": 85,
+      "lower_threshold": 15,
+      "scale_ups": 1,
+      "scale_downs": 0,
+      "no_actions": 12,
+      "final_replicas": 3
+    },
+    {
+      "upper_threshold": 85,
+      "lower_threshold": 20,
+      "scale_ups": 1,
+      "scale_downs": 1,
+      "no_actions": 11,
+      "final_replicas": 2
+    },
+    {
+      "upper_threshold": 85,
+      "lower_threshold": 25,
+      "scale_ups": 1,
+      "scale_downs": 2,
+      "no_actions": 10,
+      "final_replicas": 1
+    },
+    {
+      "upper_threshold": 85,
+      "lower_threshold": 30,
+      "scale_ups": 1,
+      "scale_downs": 2,
+      "no_actions": 10,
+      "final_replicas": 1
+    },
+    {
+      "upper_threshold": 90,
+      "lower_threshold": 10,
+      "scale_ups": 0,
+      "scale_downs": 0,
+      "no_actions": 13,
+      "final_replicas": 2
+    },
+    {
+      "upper_threshold": 90,
+      "lower_threshold": 15,
+      "scale_ups": 0,
+      "scale_downs": 0,
+      "no_actions": 13,
+      "final_replicas": 2
+    },
+    {
+      "upper_threshold": 90,
+      "lower_threshold": 20,
+      "scale_ups": 0,
+      "scale_downs": 1,
+      "no_actions": 12,
+      "final_replicas": 1
+    },
+    {
+      "upper_threshold": 90,
+      "lower_threshold": 25,
+      "scale_ups": 0,
+      "scale_downs": 1,
+      "no_actions": 12,
+      "final_replicas": 1
+    },
+    {
+      "upper_threshold": 90,
+      "lower_threshold": 30,
+      "scale_ups": 0,
+      "scale_downs": 1,
+      "no_actions": 12,
+      "final_replicas": 1
+    }
+  ]
+}

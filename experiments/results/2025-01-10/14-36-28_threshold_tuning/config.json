@@ -1,0 +1,36 @@
+{
+  "experiment": "threshold_tuning",
+  "description": "Find optimal CPU thresholds for scaling decisions",
+  "parameters": {
+    "upper_thresholds": [
+      70,
+      75,
+      80,
+      85,
+      90
+    ],
+    "lower_thresholds": [
+      10,
+      15,
+      20,
+      25,
+      30
+    ],
+    "initial_replicas": 2
+  },
+  "cpu_samples": [
+    45,
+    55,
+    70,
+    85,
+    90,
+    75,
+    60,
+    40,
+    25,
+    15,
+    20,
+    35,
+    50
+  ]
+}
