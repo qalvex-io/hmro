@@ -64,3 +64,16 @@ class TestRuleBasedOptimizer:
         result = optimizer_custom.decide(cpu_usage=90, memory_usage=50, current_replicas=8)
         assert result["action"] == "no_action"
         assert result["reason"] == "at_max"
+
+    def test_zero_replicas_scales_to_min(self, optimizer):
+        result = optimizer.decide(cpu_usage=50, memory_usage=50, current_replicas=0)
+        assert result["action"] == "scale_up"
+        assert result["replicas"] == 1
+        assert result["reason"] == "below_minimum"
+
+    def test_below_min_replicas_scales_up(self, optimizer_custom):
+        # optimizer_custom has min_replicas=2
+        result = optimizer_custom.decide(cpu_usage=50, memory_usage=50, current_replicas=1)
+        assert result["action"] == "scale_up"
+        assert result["replicas"] == 2
+        assert result["reason"] == "below_minimum"
