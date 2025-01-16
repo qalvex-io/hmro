@@ -17,16 +17,20 @@ class RandomForestPredictor(BasePredictor):
         self.use_cache = use_cache
         self._cache = {}
 
+    def _get_cache_key(self, X: np.ndarray) -> bytes:
+        """Create cache key from array data."""
+        return X.tobytes()
+
     def fit(self, X: np.ndarray, y: np.ndarray) -> None:
         self.model.fit(X, y)
-        self._cache = {}
+        self._cache.clear()
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.use_cache:
-            cache_key = id(X)
-            if cache_key in self._cache:
-                return self._cache[cache_key]
+            key = self._get_cache_key(X)
+            if key in self._cache:
+                return self._cache[key]
             result = self.model.predict(X)
-            self._cache[cache_key] = result
+            self._cache[key] = result
             return result
         return self.model.predict(X)
