@@ -27,30 +27,40 @@ def create_features(data, window=5):
     return np.array(X), np.array(y)
 
 
+def evaluate_predictor(predictor, X_train, y_train, X_test, y_test):
+    """Train and evaluate a predictor."""
+    predictor.fit(X_train, y_train)
+    pred = predictor.predict(X_test)
+    return {
+        "mae": mae(y_test, pred),
+        "rmse": rmse(y_test, pred)
+    }
+
+
 if __name__ == "__main__":
     np.random.seed(42)
 
-    data = generate_spiky_load(200)
-    X, y = create_features(data)
+    data = generate_spiky_load(500)
+    X, y = create_features(data, window=10)
 
     split = int(len(X) * 0.8)
     X_train, X_test = X[:split], X[split:]
     y_train, y_test = y[:split], y[split:]
 
-    # Linear
-    linear = LinearPredictor()
-    linear.fit(X_train, y_train)
-    linear_pred = linear.predict(X_test)
+    results = {}
 
-    print(f"Linear Regression:")
-    print(f"  MAE:  {mae(y_test, linear_pred):.2f}")
-    print(f"  RMSE: {rmse(y_test, linear_pred):.2f}")
+    # Linear
+    results["linear"] = evaluate_predictor(
+        LinearPredictor(), X_train, y_train, X_test, y_test
+    )
 
     # RandomForest
-    rf = RandomForestPredictor()
-    rf.fit(X_train, y_train)
-    rf_pred = rf.predict(X_test)
+    results["rf"] = evaluate_predictor(
+        RandomForestPredictor(n_estimators=100), X_train, y_train, X_test, y_test
+    )
 
-    print(f"\nRandomForest:")
-    print(f"  MAE:  {mae(y_test, rf_pred):.2f}")
-    print(f"  RMSE: {rmse(y_test, rf_pred):.2f}")
+    print("Predictor Comparison:")
+    print(f"{'Model':<15} {'MAE':>10} {'RMSE':>10}")
+    print("-" * 35)
+    for name, metrics in results.items():
+        print(f"{name:<15} {metrics['mae']:>10.2f} {metrics['rmse']:>10.2f}")
