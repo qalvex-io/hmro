@@ -5,7 +5,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
-from optimizer.predictors import LinearPredictor
+from optimizer.predictors import LinearPredictor, RandomForestPredictor
 from optimizer.predictors.metrics import mae, rmse
 
 
@@ -37,10 +37,20 @@ if __name__ == "__main__":
     X_train, X_test = X[:split], X[split:]
     y_train, y_test = y[:split], y[split:]
 
-    predictor = LinearPredictor()
-    predictor.fit(X_train, y_train)
-    pred = predictor.predict(X_test)
+    # Linear
+    linear = LinearPredictor()
+    linear.fit(X_train, y_train)
+    linear_pred = linear.predict(X_test)
 
     print(f"Linear Regression:")
-    print(f"  MAE:  {mae(y_test, pred):.2f}")
-    print(f"  RMSE: {rmse(y_test, pred):.2f}")
+    print(f"  MAE:  {mae(y_test, linear_pred):.2f}")
+    print(f"  RMSE: {rmse(y_test, linear_pred):.2f}")
+
+    # RandomForest
+    rf = RandomForestPredictor()
+    rf.fit(X_train, y_train)
+    rf_pred = rf.predict(X_test)
+
+    print(f"\nRandomForest:")
+    print(f"  MAE:  {mae(y_test, rf_pred):.2f}")
+    print(f"  RMSE: {rmse(y_test, rf_pred):.2f}")
