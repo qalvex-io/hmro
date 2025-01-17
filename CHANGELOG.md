@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2025-01-17
+
+ML-based prediction for proactive scaling.
+
+### Added
+
+- **ML Predictors**
+  - Base predictor interface for consistent API
+  - LinearPredictor using sklearn LinearRegression
+  - RandomForestPredictor with configurable n_estimators
+  - Prediction caching to avoid redundant computations
+
+- **MLOptimizer**
+  - Wrapper class combining predictor with scaling logic
+  - History tracking for incremental data collection
+  - Auto-train when enough data is collected
+  - Sliding window feature extraction
+
+- **Evaluation**
+  - MAE and RMSE metrics for predictor comparison
+  - Spiky load pattern generator for testing
+  - Experiment script comparing Linear vs RandomForest
+
+### Changed
+
+- Added numpy and scikit-learn dependencies
+
+### Fixed
+
+- Cache key collision when using array identity
+
 ## [0.1.0] - 2025-01-10
 
 First working version (MVP) of the Hybrid Microservice Resource Optimizer.
