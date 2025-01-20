@@ -58,12 +58,16 @@ class MLOptimizer:
     def predict_next(self) -> Optional[float]:
         """Predict next CPU value."""
         if not self._is_trained:
+            logger.debug("Predictor not trained yet")
             return None
         if len(self._history) < self.window_size:
+            logger.debug(f"Not enough history: {len(self._history)} < {self.window_size}")
             return None
 
         X = np.array(self._history[-self.window_size:]).reshape(1, -1)
-        return float(self.predictor.predict(X)[0])
+        prediction = float(self.predictor.predict(X)[0])
+        logger.debug(f"Predicted CPU: {prediction:.1f}%")
+        return prediction
 
     def decide(self, current_replicas: int) -> Dict[str, Any]:
         """Make scaling decision based on prediction."""
