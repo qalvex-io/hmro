@@ -4,12 +4,18 @@ import numpy as np
 from sklearn.ensemble import RandomForestRegressor
 
 from .base import BasePredictor
+from optimizer.config import DEFAULT_N_ESTIMATORS, DEFAULT_RANDOM_STATE
 
 
 class RandomForestPredictor(BasePredictor):
     """RandomForest for non-linear patterns."""
 
-    def __init__(self, n_estimators=50, random_state=42, use_cache=True):
+    def __init__(
+        self,
+        n_estimators=DEFAULT_N_ESTIMATORS,
+        random_state=DEFAULT_RANDOM_STATE,
+        use_cache=True
+    ):
         self.model = RandomForestRegressor(
             n_estimators=n_estimators,
             random_state=random_state
