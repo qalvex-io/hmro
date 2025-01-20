@@ -4,6 +4,10 @@ import pytest
 import numpy as np
 from optimizer.algorithms import MLOptimizer
 from optimizer.predictors import RandomForestPredictor
+from optimizer.config import (
+    DEFAULT_CPU_UPPER, DEFAULT_CPU_LOWER,
+    DEFAULT_WINDOW_SIZE, MIN_TRAINING_SAMPLES
+)
 
 
 class TestMLOptimizer:
@@ -47,3 +51,19 @@ class TestMLOptimizer:
         # Prediction should be high, should scale up
         assert result["action"] in ["scale_up", "no_action"]
         assert "predicted_cpu" in result
+
+    def test_defaults_from_config(self):
+        optimizer = MLOptimizer()
+        assert optimizer.cpu_upper == DEFAULT_CPU_UPPER
+        assert optimizer.cpu_lower == DEFAULT_CPU_LOWER
+        assert optimizer.window_size == DEFAULT_WINDOW_SIZE
+
+    def test_min_training_samples(self):
+        optimizer = MLOptimizer()
+        min_required = DEFAULT_WINDOW_SIZE + MIN_TRAINING_SAMPLES
+        for i in range(min_required - 1):
+            optimizer.update(50.0)
+        assert optimizer.train() is False
+
+        optimizer.update(50.0)
+        assert optimizer.train() is True
