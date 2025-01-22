@@ -88,7 +88,16 @@ class RuleBasedOptimizer:
         memory_usage: Optional[float],
         current_replicas: int
     ) -> Dict[str, Any]:
-        """Internal decision logic."""
+        """Internal decision logic.
+
+        Args:
+            cpu_usage: Current CPU usage percentage (0-100) or None.
+            memory_usage: Current memory usage percentage (0-100) or None.
+            current_replicas: Current number of replicas.
+
+        Returns:
+            Decision dict with action, replicas, and optional reason.
+        """
         # Handle zero or below-minimum replicas
         if current_replicas < self.min_replicas:
             logger.warning(f"Replicas {current_replicas} below min, scaling to {self.min_replicas}")
