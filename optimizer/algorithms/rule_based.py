@@ -1,5 +1,5 @@
 import logging
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 
 from optimizer.config import (
     DEFAULT_CPU_UPPER, DEFAULT_CPU_LOWER,
@@ -36,6 +36,7 @@ class RuleBasedOptimizer:
         self.mem_lower = mem_lower
         self.min_replicas = min_replicas
         self.max_replicas = max_replicas
+        self._decision_history: List[Dict[str, Any]] = []
 
     def _try_scale_up(self, current: int, reason: str) -> Optional[Dict[str, Any]]:
         """Try to scale up, return result or None if at max."""
@@ -51,6 +52,21 @@ class RuleBasedOptimizer:
             return {"action": "scale_down", "replicas": new, "reason": reason}
         return None
 
+    def _record_decision(self, decision: Dict[str, Any], cpu: Optional[float], memory: Optional[float]) -> None:
+        """Record decision to history."""
+        import time
+        record = {
+            "timestamp": time.time(),
+            "cpu_usage": cpu,
+            "memory_usage": memory,
+            **decision
+        }
+        self._decision_history.append(record)
+
+    def get_history(self, limit: int = 100) -> List[Dict[str, Any]]:
+        """Get recent decision history."""
+        return self._decision_history[-limit:]
+
     def decide(
         self,
         cpu_usage: Optional[float],
@@ -62,6 +78,17 @@ class RuleBasedOptimizer:
         Returns:
             Dict with 'action', 'replicas', and optionally 'reason'.
         """
+        decision = self._make_decision(cpu_usage, memory_usage, current_replicas)
+        self._record_decision(decision, cpu_usage, memory_usage)
+        return decision
+
+    def _make_decision(
+        self,
+        cpu_usage: Optional[float],
+        memory_usage: Optional[float],
+        current_replicas: int
+    ) -> Dict[str, Any]:
+        """Internal decision logic."""
         # Handle zero or below-minimum replicas
         if current_replicas < self.min_replicas:
             logger.warning(f"Replicas {current_replicas} below min, scaling to {self.min_replicas}")
