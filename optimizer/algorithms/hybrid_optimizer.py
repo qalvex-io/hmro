@@ -36,6 +36,11 @@ class HybridOptimizer:
         current_replicas: int
     ) -> Dict[str, Any]:
         """Combine rule-based and ML decisions."""
+        # Fallback to rule-based if ML not ready
+        if not self.ml._is_trained:
+            logger.debug("ML not trained, using rule-based only")
+            return rule_decision
+
         # If both agree, use that decision
         if rule_decision["action"] == ml_decision["action"]:
             return rule_decision
