@@ -45,9 +45,15 @@ class HybridOptimizer:
         if rule_decision["action"] == ml_decision["action"]:
             return rule_decision
 
-        # If ML suggests action and rule-based doesn't (or vice versa)
-        # Use weight to decide
-        if ml_decision["action"] != "no_action" and self.ml_weight > 0.5:
-            return ml_decision
+        # If ML suggests action and rule-based doesn't
+        if ml_decision["action"] != "no_action" and rule_decision["action"] == "no_action":
+            if self.ml_weight >= 0.5:
+                return ml_decision
 
+        # If rule-based suggests action and ML doesn't
+        if rule_decision["action"] != "no_action" and ml_decision["action"] == "no_action":
+            if self.ml_weight <= 0.5:
+                return rule_decision
+
+        # Conflicting actions - prefer rule-based for safety
         return rule_decision
