@@ -12,9 +12,10 @@ logger = logging.getLogger(__name__)
 class HybridOptimizer:
     """Combines rule-based and ML optimizers."""
 
-    def __init__(self):
+    def __init__(self, ml_weight: float = 0.5):
         self.rule_based = RuleBasedOptimizer()
         self.ml = MLOptimizer()
+        self.ml_weight = ml_weight
 
     def decide(self, cpu_usage: float, memory_usage: float, current_replicas: int) -> Dict[str, Any]:
         """Make scaling decision."""
