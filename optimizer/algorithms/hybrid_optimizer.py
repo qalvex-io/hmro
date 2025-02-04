@@ -15,10 +15,17 @@ class HybridOptimizer:
     def __init__(self, ml_weight: float = 0.5, adaptive: bool = False):
         self.rule_based = RuleBasedOptimizer()
         self.ml = MLOptimizer()
+        self._initial_weight = ml_weight
         self.ml_weight = ml_weight
         self.adaptive = adaptive
         self._prediction_errors: list = []
         self._last_prediction: float = None
+
+    def reset_stats(self) -> None:
+        """Reset adaptive statistics and restore initial weight."""
+        self._prediction_errors = []
+        self._last_prediction = None
+        self.ml_weight = self._initial_weight
 
     def decide(self, cpu_usage: float, memory_usage: float, current_replicas: int) -> Dict[str, Any]:
         """Make scaling decision combining both approaches."""
