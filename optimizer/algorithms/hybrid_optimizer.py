@@ -33,6 +33,10 @@ class HybridOptimizer:
         # Store current prediction for next iteration
         self._last_prediction = self.ml.predict_next()
 
+        # Adjust weight in adaptive mode
+        if self.adaptive and len(self._prediction_errors) >= 10:
+            self._adjust_weight()
+
         # Get decisions from both
         rule_decision = self.rule_based.decide(cpu_usage, memory_usage, current_replicas)
         ml_decision = self.ml.decide(current_replicas)
@@ -68,3 +72,17 @@ class HybridOptimizer:
 
         # Conflicting actions - prefer rule-based for safety
         return rule_decision
+
+    def _adjust_weight(self) -> None:
+        """Adjust ml_weight based on recent prediction errors."""
+        recent_errors = self._prediction_errors[-10:]
+        avg_error = sum(recent_errors) / len(recent_errors)
+
+        # If error is high, reduce ML weight
+        if avg_error > 15:
+            self.ml_weight = max(0.2, self.ml_weight - 0.1)
+            logger.debug(f"High error ({avg_error:.1f}), reducing ML weight to {self.ml_weight}")
+        # If error is low, increase ML weight
+        elif avg_error < 5:
+            self.ml_weight = min(0.8, self.ml_weight + 0.1)
+            logger.debug(f"Low error ({avg_error:.1f}), increasing ML weight to {self.ml_weight}")
