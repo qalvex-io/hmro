@@ -17,11 +17,21 @@ class HybridOptimizer:
         self.ml = MLOptimizer()
         self.ml_weight = ml_weight
         self.adaptive = adaptive
+        self._prediction_errors: list = []
+        self._last_prediction: float = None
 
     def decide(self, cpu_usage: float, memory_usage: float, current_replicas: int) -> Dict[str, Any]:
         """Make scaling decision combining both approaches."""
+        # Track prediction error if we have a previous prediction
+        if self._last_prediction is not None:
+            error = abs(cpu_usage - self._last_prediction)
+            self._prediction_errors.append(error)
+
         # Update ML optimizer with current CPU
         self.ml.update(cpu_usage)
+
+        # Store current prediction for next iteration
+        self._last_prediction = self.ml.predict_next()
 
         # Get decisions from both
         rule_decision = self.rule_based.decide(cpu_usage, memory_usage, current_replicas)
