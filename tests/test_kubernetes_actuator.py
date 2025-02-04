@@ -7,6 +7,7 @@ class TestKubernetesActuator:
     @patch('optimizer.actuators.kubernetes.config')
     @patch('optimizer.actuators.kubernetes.client')
     def test_init_default_namespace(self, mock_client, mock_config):
+        mock_config.ConfigException = Exception
         mock_config.load_incluster_config.side_effect = Exception()
         actuator = KubernetesActuator()
         assert actuator.namespace == "hmro"
@@ -14,6 +15,7 @@ class TestKubernetesActuator:
     @patch('optimizer.actuators.kubernetes.config')
     @patch('optimizer.actuators.kubernetes.client')
     def test_init_custom_namespace(self, mock_client, mock_config):
+        mock_config.ConfigException = Exception
         mock_config.load_incluster_config.side_effect = Exception()
         actuator = KubernetesActuator(namespace="test-ns")
         assert actuator.namespace == "test-ns"
@@ -21,6 +23,7 @@ class TestKubernetesActuator:
     @patch('optimizer.actuators.kubernetes.config')
     @patch('optimizer.actuators.kubernetes.client')
     def test_deployment_exists_true(self, mock_client, mock_config):
+        mock_config.ConfigException = Exception
         mock_config.load_incluster_config.side_effect = Exception()
         actuator = KubernetesActuator()
         actuator.apps_v1.read_namespaced_deployment.return_value = Mock()
@@ -30,10 +33,17 @@ class TestKubernetesActuator:
     @patch('optimizer.actuators.kubernetes.config')
     @patch('optimizer.actuators.kubernetes.client')
     def test_deployment_exists_false(self, mock_client, mock_config):
+        mock_config.ConfigException = Exception
         mock_config.load_incluster_config.side_effect = Exception()
+
+        # Create a real exception class for ApiException
+        class FakeApiException(Exception):
+            pass
+
+        mock_client.ApiException = FakeApiException
         actuator = KubernetesActuator()
 
-        api_exception = mock_client.ApiException()
+        api_exception = FakeApiException()
         api_exception.status = 404
         actuator.apps_v1.read_namespaced_deployment.side_effect = api_exception
 
@@ -42,6 +52,7 @@ class TestKubernetesActuator:
     @patch('optimizer.actuators.kubernetes.config')
     @patch('optimizer.actuators.kubernetes.client')
     def test_get_replicas(self, mock_client, mock_config):
+        mock_config.ConfigException = Exception
         mock_config.load_incluster_config.side_effect = Exception()
         actuator = KubernetesActuator()
 
