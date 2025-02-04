@@ -29,3 +29,21 @@ class TestHybridOptimizer:
         optimizer = HybridOptimizer()
         result = optimizer.decide(cpu_usage=50, memory_usage=50, current_replicas=2)
         assert result["action"] == "no_action"
+
+    def test_adaptive_mode_init(self):
+        optimizer = HybridOptimizer(adaptive=True)
+        assert optimizer.adaptive is True
+        assert optimizer._prediction_errors == []
+
+    def test_tracks_prediction_errors(self):
+        optimizer = HybridOptimizer(adaptive=True)
+        optimizer._last_prediction = 50.0
+        optimizer.decide(cpu_usage=55, memory_usage=40, current_replicas=2)
+        assert len(optimizer._prediction_errors) == 1
+        assert optimizer._prediction_errors[0] == 5.0
+
+    def test_weight_decreases_on_high_error(self):
+        optimizer = HybridOptimizer(ml_weight=0.5, adaptive=True)
+        optimizer._prediction_errors = [20.0] * 10  # High errors
+        optimizer._adjust_weight()
+        assert optimizer.ml_weight == 0.4
