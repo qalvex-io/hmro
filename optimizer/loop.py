@@ -3,15 +3,19 @@ import logging
 from .collectors import PrometheusCollector
 from .algorithms import RuleBasedOptimizer
 from .actuators import KubernetesActuator
+from .config import DEFAULT_LOOP_INTERVAL
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
 logger = logging.getLogger(__name__)
 
 
 class OptimizationLoop:
     """Main optimization loop that ties collector, algorithm and actuator."""
 
-    def __init__(self, deployment_name, interval=30):
+    def __init__(self, deployment_name, interval=DEFAULT_LOOP_INTERVAL):
         self.deployment_name = deployment_name
         self.interval = interval
         self.collector = PrometheusCollector()

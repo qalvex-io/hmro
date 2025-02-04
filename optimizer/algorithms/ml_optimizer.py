@@ -4,7 +4,11 @@ import logging
 from typing import Dict, Any, List, Optional
 import numpy as np
 
-from optimizer.config import MIN_REPLICAS, MAX_REPLICAS
+from optimizer.config import (
+    MIN_REPLICAS, MAX_REPLICAS,
+    DEFAULT_CPU_UPPER, DEFAULT_CPU_LOWER,
+    DEFAULT_WINDOW_SIZE, MIN_TRAINING_SAMPLES
+)
 from optimizer.predictors import RandomForestPredictor
 
 logger = logging.getLogger(__name__)
@@ -16,11 +20,11 @@ class MLOptimizer:
     def __init__(
         self,
         predictor=None,
-        cpu_upper: float = 80.0,
-        cpu_lower: float = 30.0,
+        cpu_upper: float = DEFAULT_CPU_UPPER,
+        cpu_lower: float = DEFAULT_CPU_LOWER,
         min_replicas: int = MIN_REPLICAS,
         max_replicas: int = MAX_REPLICAS,
-        window_size: int = 10
+        window_size: int = DEFAULT_WINDOW_SIZE
     ):
         self.predictor = predictor or RandomForestPredictor()
         self.cpu_upper = cpu_upper
@@ -37,7 +41,7 @@ class MLOptimizer:
 
     def train(self) -> bool:
         """Train predictor on collected history."""
-        if len(self._history) < self.window_size + 10:
+        if len(self._history) < self.window_size + MIN_TRAINING_SAMPLES:
             logger.warning("Not enough data for training")
             return False
 
@@ -58,12 +62,16 @@ class MLOptimizer:
     def predict_next(self) -> Optional[float]:
         """Predict next CPU value."""
         if not self._is_trained:
+            logger.debug("Predictor not trained yet")
             return None
         if len(self._history) < self.window_size:
+            logger.debug(f"Not enough history: {len(self._history)} < {self.window_size}")
             return None
 
         X = np.array(self._history[-self.window_size:]).reshape(1, -1)
-        return float(self.predictor.predict(X)[0])
+        prediction = float(self.predictor.predict(X)[0])
+        logger.debug(f"Predicted CPU: {prediction:.1f}%")
+        return prediction
 
     def decide(self, current_replicas: int) -> Dict[str, Any]:
         """Make scaling decision based on prediction."""

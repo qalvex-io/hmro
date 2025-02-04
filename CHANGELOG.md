@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2025-02-04
+
+Hybrid optimizer combining rule-based and ML approaches.
+
+### Added
+
+- **HybridOptimizer**
+  - Combines rule-based and ML optimizer decisions
+  - Configurable ML weight parameter (default 0.5)
+  - Fallback to rule-based when ML not trained
+  - Conflict resolution favoring safety
+
+- **Adaptive Mode**
+  - Tracks prediction errors over time
+  - Automatically adjusts ML weight based on accuracy
+  - Reduces weight when predictions are poor
+  - Increases weight when predictions are accurate
+
+- **Decision History**
+  - Rule-based optimizer now records all decisions
+  - Includes timestamps, metrics, and actions
+  - `get_history()` method for analysis
+
+### Changed
+
+- Added `Final` type hints to config constants
+- Improved logging throughout optimizer modules
+
+### Fixed
+
+- Kubernetes actuator tests failing due to incorrect exception mocking
+
 ## [0.2.0] - 2025-01-17
 
 ML-based prediction for proactive scaling.

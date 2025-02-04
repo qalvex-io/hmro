@@ -77,3 +77,17 @@ class TestRuleBasedOptimizer:
         assert result["action"] == "scale_up"
         assert result["replicas"] == 2
         assert result["reason"] == "below_minimum"
+
+    def test_decision_history_recorded(self, optimizer):
+        optimizer.decide(cpu_usage=50, memory_usage=40, current_replicas=2)
+        optimizer.decide(cpu_usage=85, memory_usage=40, current_replicas=2)
+        history = optimizer.get_history()
+        assert len(history) == 2
+        assert history[0]["action"] == "no_action"
+        assert history[1]["action"] == "scale_up"
+
+    def test_history_includes_metrics(self, optimizer):
+        optimizer.decide(cpu_usage=50.5, memory_usage=40.2, current_replicas=2)
+        history = optimizer.get_history()
+        assert history[0]["cpu_usage"] == 50.5
+        assert history[0]["memory_usage"] == 40.2
