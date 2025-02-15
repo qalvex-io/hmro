@@ -1,6 +1,10 @@
 """Compare different optimizer strategies."""
 
+import json
 import random
+from datetime import datetime
+from pathlib import Path
+
 from optimizer.algorithms import RuleBasedOptimizer, MLOptimizer, HybridOptimizer
 
 
@@ -17,24 +21,77 @@ def generate_load_pattern(length: int = 100) -> list[float]:
 
 def run_comparison(load_pattern: list[float]) -> dict:
     """Run all optimizers on the same load pattern."""
-    # TODO: implement actual comparison
     rule_based = RuleBasedOptimizer()
     ml = MLOptimizer()
     hybrid = HybridOptimizer()
 
-    results = {}
+    results = {
+        "rule_based": {"scale_ups": 0, "scale_downs": 0},
+        "ml": {"scale_ups": 0, "scale_downs": 0},
+        "hybrid": {"scale_ups": 0, "scale_downs": 0},
+    }
+
+    replicas = {"rule_based": 2, "ml": 2, "hybrid": 2}
+
     for cpu in load_pattern:
-        # Just collect for now
-        pass
+        memory = random.uniform(30, 60)
+
+        # Rule-based
+        decision = rule_based.decide(cpu, memory, replicas["rule_based"])
+        if decision["action"] == "scale_up":
+            results["rule_based"]["scale_ups"] += 1
+        elif decision["action"] == "scale_down":
+            results["rule_based"]["scale_downs"] += 1
+        replicas["rule_based"] = decision["replicas"]
+
+        # ML
+        ml.update(cpu)
+        decision = ml.decide(replicas["ml"])
+        if decision["action"] == "scale_up":
+            results["ml"]["scale_ups"] += 1
+            replicas["ml"] = min(10, replicas["ml"] + 1)
+        elif decision["action"] == "scale_down":
+            results["ml"]["scale_downs"] += 1
+            replicas["ml"] = max(1, replicas["ml"] - 1)
+
+        # Hybrid
+        decision = hybrid.decide(cpu, memory, replicas["hybrid"])
+        if decision["action"] == "scale_up":
+            results["hybrid"]["scale_ups"] += 1
+        elif decision["action"] == "scale_down":
+            results["hybrid"]["scale_downs"] += 1
+        replicas["hybrid"] = decision["replicas"]
 
     return results
 
 
+def save_results(results: dict, output_dir: Path) -> None:
+    """Save comparison results to JSON."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_file = output_dir / "results.json"
+
+    data = {
+        "timestamp": datetime.now().isoformat(),
+        "results": results,
+    }
+
+    with open(output_file, "w") as f:
+        json.dump(data, f, indent=2)
+
+    print(f"Results saved to {output_file}")
+
+
 def main():
     random.seed(42)
-    pattern = generate_load_pattern(100)
-    print(f"Generated {len(pattern)} data points")
-    print(f"Sample: {pattern[:5]}")
+    pattern = generate_load_pattern(200)
+    print(f"Running comparison with {len(pattern)} data points...")
+
+    results = run_comparison(pattern)
+
+    print("\nResults:")
+    for name, data in results.items():
+        total = data["scale_ups"] + data["scale_downs"]
+        print(f"  {name}: {total} scaling events")
 
 
 if __name__ == "__main__":
