@@ -65,13 +65,21 @@ def run_comparison(load_pattern: list[float]) -> dict:
     return results
 
 
-def save_results(results: dict, output_dir: Path) -> None:
+def save_results(results: dict, start_time: datetime, end_time: datetime) -> Path:
     """Save comparison results to JSON."""
+    date_str = start_time.strftime("%Y-%m-%d")
+    time_str = start_time.strftime("%H-%M-%S")
+    output_dir = Path(f"experiments/results/{date_str}/{time_str}_optimizer_comparison")
     output_dir.mkdir(parents=True, exist_ok=True)
     output_file = output_dir / "results.json"
 
+    duration = (end_time - start_time).total_seconds()
+
     data = {
-        "timestamp": datetime.now().isoformat(),
+        "experiment": "optimizer_comparison",
+        "start_time": start_time.isoformat(),
+        "end_time": end_time.isoformat(),
+        "duration_seconds": duration,
         "results": results,
     }
 
@@ -79,6 +87,7 @@ def save_results(results: dict, output_dir: Path) -> None:
         json.dump(data, f, indent=2)
 
     print(f"Results saved to {output_file}")
+    return output_dir
 
 
 def main():
@@ -86,12 +95,16 @@ def main():
     pattern = generate_load_pattern(200)
     print(f"Running comparison with {len(pattern)} data points...")
 
+    start_time = datetime.now()
     results = run_comparison(pattern)
+    end_time = datetime.now()
 
     print("\nResults:")
     for name, data in results.items():
         total = data["scale_ups"] + data["scale_downs"]
         print(f"  {name}: {total} scaling events")
+
+    save_results(results, start_time, end_time)
 
 
 if __name__ == "__main__":
