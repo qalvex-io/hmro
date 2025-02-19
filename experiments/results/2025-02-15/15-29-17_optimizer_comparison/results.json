@@ -1,0 +1,20 @@
+{
+  "experiment": "optimizer_comparison",
+  "start_time": "2025-02-15T15:29:17.815130",
+  "end_time": "2025-02-15T15:29:17.815570",
+  "duration_seconds": 0.00044,
+  "results": {
+    "rule_based": {
+      "scale_ups": 0,
+      "scale_downs": 0
+    },
+    "ml": {
+      "scale_ups": 0,
+      "scale_downs": 0
+    },
+    "hybrid": {
+      "scale_ups": 0,
+      "scale_downs": 0
+    }
+  }
+}

@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2025-02-19
+
+Experiment framework for optimizer comparison.
+
+### Added
+
+- **Experiment Scripts**
+  - Optimizer comparison (rule-based vs ML vs hybrid)
+  - Threshold tuning experiment
+  - Predictor evaluation script
+
+- **Load Pattern Generators**
+  - Stable load with noise
+  - Spiky load with random peaks
+  - Daily traffic pattern (sine wave)
+
+- **Result Management**
+  - JSON result saving with timestamps
+  - Result aggregation across experiments
+  - Batch experiment runner
+
+- **Visualization**
+  - Bar chart comparison plots
+  - matplotlib integration
+
+- **Development**
+  - Makefile with common targets
+  - pyproject.toml configuration
+
 ## [0.3.0] - 2025-02-04
 
 Hybrid optimizer combining rule-based and ML approaches.
