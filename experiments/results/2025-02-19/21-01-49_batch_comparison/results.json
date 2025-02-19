@@ -1,0 +1,50 @@
+{
+  "experiment": "batch_comparison",
+  "start_time": "2025-02-19T21:01:49.059038",
+  "end_time": "2025-02-19T21:01:49.060460",
+  "duration_seconds": 0.001422,
+  "results": {
+    "stable": {
+      "rule_based": {
+        "scale_ups": 0,
+        "scale_downs": 0
+      },
+      "ml": {
+        "scale_ups": 0,
+        "scale_downs": 0
+      },
+      "hybrid": {
+        "scale_ups": 0,
+        "scale_downs": 0
+      }
+    },
+    "spiky": {
+      "rule_based": {
+        "scale_ups": 8,
+        "scale_downs": 0
+      },
+      "ml": {
+        "scale_ups": 0,
+        "scale_downs": 0
+      },
+      "hybrid": {
+        "scale_ups": 8,
+        "scale_downs": 0
+      }
+    },
+    "daily": {
+      "rule_based": {
+        "scale_ups": 0,
+        "scale_downs": 0
+      },
+      "ml": {
+        "scale_ups": 0,
+        "scale_downs": 0
+      },
+      "hybrid": {
+        "scale_ups": 0,
+        "scale_downs": 0
+      }
+    }
+  }
+}
