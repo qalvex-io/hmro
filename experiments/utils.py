@@ -40,3 +40,14 @@ def load_experiment_results(results_dir: Path) -> dict:
     results_file = results_dir / "results.json"
     with open(results_file) as f:
         return json.load(f)
+
+
+def aggregate_results(base_dir: Path = Path("experiments/results")) -> list[dict]:
+    """Load all experiment results from base directory."""
+    all_results = []
+    for results_file in base_dir.glob("*/*/results.json"):
+        with open(results_file) as f:
+            data = json.load(f)
+            data["_path"] = str(results_file.parent)
+            all_results.append(data)
+    return sorted(all_results, key=lambda x: x["start_time"])
