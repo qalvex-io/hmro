@@ -1,12 +1,13 @@
 """Run multiple experiments in batch."""
 
+from collections.abc import Callable
 from datetime import datetime
 
 from .compare_optimizers import run_comparison
 from .scenarios import generate_daily_pattern, generate_spiky_load, generate_stable_load
 from .utils import save_experiment_results
 
-SCENARIOS = {
+SCENARIOS: dict[str, Callable[..., list[float]]] = {
     "stable": generate_stable_load,
     "spiky": generate_spiky_load,
     "daily": generate_daily_pattern,

@@ -19,7 +19,7 @@ class HybridOptimizer:
         self.ml_weight = ml_weight
         self.adaptive = adaptive
         self._prediction_errors: list = []
-        self._last_prediction: float = None
+        self._last_prediction: float | None = None
 
     def reset_stats(self) -> None:
         """Reset adaptive statistics and restore initial weight."""
