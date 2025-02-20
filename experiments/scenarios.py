@@ -1,7 +1,7 @@
 """Load pattern generators for experiments."""
 
-import random
 import math
+import random
 
 
 def generate_stable_load(length: int = 100, base: float = 50.0) -> list[float]:

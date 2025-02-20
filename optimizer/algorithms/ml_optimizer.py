@@ -1,13 +1,17 @@
 """ML-based optimizer using load prediction."""
 
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Any
+
 import numpy as np
 
 from optimizer.config import (
-    MIN_REPLICAS, MAX_REPLICAS,
-    DEFAULT_CPU_UPPER, DEFAULT_CPU_LOWER,
-    DEFAULT_WINDOW_SIZE, MIN_TRAINING_SAMPLES
+    DEFAULT_CPU_LOWER,
+    DEFAULT_CPU_UPPER,
+    DEFAULT_WINDOW_SIZE,
+    MAX_REPLICAS,
+    MIN_REPLICAS,
+    MIN_TRAINING_SAMPLES,
 )
 from optimizer.predictors import RandomForestPredictor
 
@@ -32,7 +36,7 @@ class MLOptimizer:
         self.min_replicas = min_replicas
         self.max_replicas = max_replicas
         self.window_size = window_size
-        self._history: List[float] = []
+        self._history: list[float] = []
         self._is_trained = False
 
     def update(self, cpu_usage: float) -> None:
@@ -59,7 +63,7 @@ class MLOptimizer:
             y.append(data[i])
         return np.array(X), np.array(y)
 
-    def predict_next(self) -> Optional[float]:
+    def predict_next(self) -> float | None:
         """Predict next CPU value."""
         if not self._is_trained:
             logger.debug("Predictor not trained yet")
@@ -73,7 +77,7 @@ class MLOptimizer:
         logger.debug(f"Predicted CPU: {prediction:.1f}%")
         return prediction
 
-    def decide(self, current_replicas: int) -> Dict[str, Any]:
+    def decide(self, current_replicas: int) -> dict[str, Any]:
         """Make scaling decision based on prediction."""
         predicted = self.predict_next()
 

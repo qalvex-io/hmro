@@ -1,8 +1,6 @@
 import logging
-from typing import Optional
 
 from kubernetes import client, config
-
 from optimizer.config import DEFAULT_NAMESPACE
 
 logger = logging.getLogger(__name__)
@@ -64,7 +62,7 @@ class KubernetesActuator:
             logger.error(f"Failed to scale {deployment_name}: {e}")
             return False
 
-    def get_replicas(self, deployment_name: str) -> Optional[int]:
+    def get_replicas(self, deployment_name: str) -> int | None:
         """Get current replica count for a deployment."""
         try:
             deployment = self.apps_v1.read_namespaced_deployment(

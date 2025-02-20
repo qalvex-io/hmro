@@ -6,8 +6,8 @@ Available algorithms:
     HybridOptimizer: Combines rule-based and ML approaches.
 """
 
-from .rule_based import RuleBasedOptimizer
-from .ml_optimizer import MLOptimizer
 from .hybrid_optimizer import HybridOptimizer
+from .ml_optimizer import MLOptimizer
+from .rule_based import RuleBasedOptimizer
 
-__all__ = ["RuleBasedOptimizer", "MLOptimizer", "HybridOptimizer"]
+__all__ = ["HybridOptimizer", "MLOptimizer", "RuleBasedOptimizer"]

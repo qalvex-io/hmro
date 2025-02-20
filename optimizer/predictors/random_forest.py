@@ -3,8 +3,9 @@
 import numpy as np
 from sklearn.ensemble import RandomForestRegressor
 
-from .base import BasePredictor
 from optimizer.config import DEFAULT_N_ESTIMATORS, DEFAULT_RANDOM_STATE
+
+from .base import BasePredictor
 
 
 class RandomForestPredictor(BasePredictor):

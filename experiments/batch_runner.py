@@ -1,12 +1,10 @@
 """Run multiple experiments in batch."""
 
 from datetime import datetime
-from pathlib import Path
 
-from .scenarios import generate_stable_load, generate_spiky_load, generate_daily_pattern
 from .compare_optimizers import run_comparison
+from .scenarios import generate_daily_pattern, generate_spiky_load, generate_stable_load
 from .utils import save_experiment_results
-
 
 SCENARIOS = {
     "stable": generate_stable_load,

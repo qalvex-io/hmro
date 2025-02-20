@@ -1,10 +1,13 @@
 import logging
-from typing import Optional, Dict, Any, List
+from typing import Any
 
 from optimizer.config import (
-    DEFAULT_CPU_UPPER, DEFAULT_CPU_LOWER,
-    DEFAULT_MEMORY_UPPER, DEFAULT_MEMORY_LOWER,
-    MIN_REPLICAS, MAX_REPLICAS
+    DEFAULT_CPU_LOWER,
+    DEFAULT_CPU_UPPER,
+    DEFAULT_MEMORY_LOWER,
+    DEFAULT_MEMORY_UPPER,
+    MAX_REPLICAS,
+    MIN_REPLICAS,
 )
 
 logger = logging.getLogger(__name__)
@@ -36,23 +39,23 @@ class RuleBasedOptimizer:
         self.mem_lower = mem_lower
         self.min_replicas = min_replicas
         self.max_replicas = max_replicas
-        self._decision_history: List[Dict[str, Any]] = []
+        self._decision_history: list[dict[str, Any]] = []
 
-    def _try_scale_up(self, current: int, reason: str) -> Optional[Dict[str, Any]]:
+    def _try_scale_up(self, current: int, reason: str) -> dict[str, Any] | None:
         """Try to scale up, return result or None if at max."""
         new = min(current + 1, self.max_replicas)
         if new > current:
             return {"action": "scale_up", "replicas": new, "reason": reason}
         return None
 
-    def _try_scale_down(self, current: int, reason: str) -> Optional[Dict[str, Any]]:
+    def _try_scale_down(self, current: int, reason: str) -> dict[str, Any] | None:
         """Try to scale down, return result or None if at min."""
         new = max(current - 1, self.min_replicas)
         if new < current:
             return {"action": "scale_down", "replicas": new, "reason": reason}
         return None
 
-    def _record_decision(self, decision: Dict[str, Any], cpu: Optional[float], memory: Optional[float]) -> None:
+    def _record_decision(self, decision: dict[str, Any], cpu: float | None, memory: float | None) -> None:
         """Record decision to history."""
         import time
         record = {
@@ -63,16 +66,16 @@ class RuleBasedOptimizer:
         }
         self._decision_history.append(record)
 
-    def get_history(self, limit: int = 100) -> List[Dict[str, Any]]:
+    def get_history(self, limit: int = 100) -> list[dict[str, Any]]:
         """Get recent decision history."""
         return self._decision_history[-limit:]
 
     def decide(
         self,
-        cpu_usage: Optional[float],
-        memory_usage: Optional[float],
+        cpu_usage: float | None,
+        memory_usage: float | None,
         current_replicas: int
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Make scaling decision based on CPU and memory usage.
 
         Returns:
@@ -84,10 +87,10 @@ class RuleBasedOptimizer:
 
     def _make_decision(
         self,
-        cpu_usage: Optional[float],
-        memory_usage: Optional[float],
+        cpu_usage: float | None,
+        memory_usage: float | None,
         current_replicas: int
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Internal decision logic.
 
         Args:

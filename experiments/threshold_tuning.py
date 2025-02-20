@@ -115,6 +115,6 @@ if __name__ == "__main__":
 
     # Find best config (least total scaling operations)
     best = min(results["results"], key=lambda x: x["scale_ups"] + x["scale_downs"])
-    print(f"\nMost stable config:")
+    print("\nMost stable config:")
     print(f"  Upper: {best['upper_threshold']}%, Lower: {best['lower_threshold']}%")
     print(f"  Scale ups: {best['scale_ups']}, Scale downs: {best['scale_downs']}")

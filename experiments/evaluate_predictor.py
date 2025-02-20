@@ -1,10 +1,12 @@
 """Evaluate ML predictor on different load patterns."""
 
-import sys
 import os
+import sys
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
+
 from optimizer.predictors import LinearPredictor, RandomForestPredictor
 from optimizer.predictors.metrics import mae, rmse
 

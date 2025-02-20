@@ -1,10 +1,10 @@
 """Hybrid optimizer combining rule-based and ML approaches."""
 
 import logging
-from typing import Dict, Any
+from typing import Any
 
-from .rule_based import RuleBasedOptimizer
 from .ml_optimizer import MLOptimizer
+from .rule_based import RuleBasedOptimizer
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ class HybridOptimizer:
         self._last_prediction = None
         self.ml_weight = self._initial_weight
 
-    def decide(self, cpu_usage: float, memory_usage: float, current_replicas: int) -> Dict[str, Any]:
+    def decide(self, cpu_usage: float, memory_usage: float, current_replicas: int) -> dict[str, Any]:
         """Make scaling decision combining both approaches."""
         # Track prediction error if we have a previous prediction
         if self._last_prediction is not None:
@@ -53,10 +53,10 @@ class HybridOptimizer:
 
     def _combine_decisions(
         self,
-        rule_decision: Dict[str, Any],
-        ml_decision: Dict[str, Any],
+        rule_decision: dict[str, Any],
+        ml_decision: dict[str, Any],
         current_replicas: int
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Combine rule-based and ML decisions."""
         # Fallback to rule-based if ML not ready
         if not self.ml._is_trained:

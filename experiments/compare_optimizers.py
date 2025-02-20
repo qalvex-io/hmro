@@ -5,7 +5,7 @@ import random
 from datetime import datetime
 from pathlib import Path
 
-from optimizer.algorithms import RuleBasedOptimizer, MLOptimizer, HybridOptimizer
+from optimizer.algorithms import HybridOptimizer, MLOptimizer, RuleBasedOptimizer
 
 
 def generate_load_pattern(length: int = 100) -> list[float]:

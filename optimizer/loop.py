@@ -1,8 +1,9 @@
-import time
 import logging
-from .collectors import PrometheusCollector
-from .algorithms import RuleBasedOptimizer
+import time
+
 from .actuators import KubernetesActuator
+from .algorithms import RuleBasedOptimizer
+from .collectors import PrometheusCollector
 from .config import DEFAULT_LOOP_INTERVAL
 
 logging.basicConfig(

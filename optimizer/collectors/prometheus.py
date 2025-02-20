@@ -1,11 +1,13 @@
 import logging
-from typing import Optional, List, Any
+from typing import Any
 
 import requests
 
 from optimizer.config import (
-    DEFAULT_PROMETHEUS_URL, DEFAULT_TIMEOUT,
-    DEFAULT_CPU_LIMIT, DEFAULT_MEMORY_LIMIT_MB
+    DEFAULT_CPU_LIMIT,
+    DEFAULT_MEMORY_LIMIT_MB,
+    DEFAULT_PROMETHEUS_URL,
+    DEFAULT_TIMEOUT,
 )
 
 logger = logging.getLogger(__name__)
@@ -37,7 +39,7 @@ class PrometheusCollector:
         self.memory_limit_bytes = memory_limit_mb * 1024 * 1024
         self.timeout = timeout
 
-    def collect(self, query: str) -> List[Any]:
+    def collect(self, query: str) -> list[Any]:
         """Execute a PromQL query and return results."""
         try:
             response = requests.get(
@@ -61,7 +63,7 @@ class PrometheusCollector:
             logger.error(f"Prometheus query failed: {e}")
             return []
 
-    def get_cpu_usage(self, job: str = "microservice") -> Optional[float]:
+    def get_cpu_usage(self, job: str = "microservice") -> float | None:
         """Get CPU usage as percentage (0-100).
 
         Uses process_cpu_seconds_total from prometheus_client.
@@ -74,7 +76,7 @@ class PrometheusCollector:
             return min(percentage, 100.0)
         return None
 
-    def get_memory_usage(self, job: str = "microservice") -> Optional[float]:
+    def get_memory_usage(self, job: str = "microservice") -> float | None:
         """Get memory usage as percentage (0-100).
 
         Uses process_resident_memory_bytes from prometheus_client.
