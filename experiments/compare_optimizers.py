@@ -12,7 +12,7 @@ def generate_load_pattern(length: int = 100) -> list[float]:
     """Generate synthetic CPU load pattern."""
     pattern = []
     base = 50.0
-    for i in range(length):
+    for _ in range(length):
         noise = random.gauss(0, 10)
         value = max(0, min(100, base + noise))
         pattern.append(value)

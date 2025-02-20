@@ -16,7 +16,7 @@ def load_results(results_file: Path) -> dict:
         return json.load(f)
 
 
-def plot_comparison(results: dict, output_file: Path = None) -> None:
+def plot_comparison(results: dict, output_file: Path | None = None) -> None:
     """Plot bar chart comparing optimizers."""
     if not HAS_MATPLOTLIB:
         print("matplotlib not installed, skipping plot")
@@ -29,7 +29,7 @@ def plot_comparison(results: dict, output_file: Path = None) -> None:
     x = range(len(optimizers))
     width = 0.35
 
-    fig, ax = plt.subplots()
+    _fig, ax = plt.subplots()
     ax.bar([i - width/2 for i in x], scale_ups, width, label="Scale Up")
     ax.bar([i + width/2 for i in x], scale_downs, width, label="Scale Down")
 

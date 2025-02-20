@@ -13,7 +13,7 @@ SCENARIOS = {
 }
 
 
-def run_batch(scenarios: list[str] = None, length: int = 200) -> dict:
+def run_batch(scenarios: list[str] | None = None, length: int = 200) -> dict:
     """Run comparison on multiple scenarios."""
     if scenarios is None:
         scenarios = list(SCENARIOS.keys())

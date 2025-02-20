@@ -19,8 +19,10 @@ select = [
     "RUF",  # ruff-specific
 ]
 ignore = [
-    "E501",   # line too long - handled by formatter
-    "B008",   # function call in default argument
+    "E501",    # line too long - handled by formatter
+    "B008",    # function call in default argument
+    "SIM102",  # nested if - often more readable
+    "SIM108",  # ternary operator - sometimes less readable
 ]
 
 [tool.ruff.format]
