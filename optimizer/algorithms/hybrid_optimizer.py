@@ -18,7 +18,7 @@ class HybridOptimizer:
         self._initial_weight = ml_weight
         self.ml_weight = ml_weight
         self.adaptive = adaptive
-        self._prediction_errors: list = []
+        self._prediction_errors: list[float] = []
         self._last_prediction: float | None = None
 
     def reset_stats(self) -> None:

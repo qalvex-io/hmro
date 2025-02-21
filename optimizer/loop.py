@@ -16,14 +16,14 @@ logger = logging.getLogger(__name__)
 class OptimizationLoop:
     """Main optimization loop that ties collector, algorithm and actuator."""
 
-    def __init__(self, deployment_name, interval=DEFAULT_LOOP_INTERVAL):
+    def __init__(self, deployment_name: str, interval: int = DEFAULT_LOOP_INTERVAL):
         self.deployment_name = deployment_name
         self.interval = interval
         self.collector = PrometheusCollector()
         self.algorithm = RuleBasedOptimizer()
         self.actuator = KubernetesActuator()
 
-    def run_once(self):
+    def run_once(self) -> None:
         """Run a single optimization cycle."""
         cpu = self.collector.get_cpu_usage()
         memory = self.collector.get_memory_usage()
@@ -41,7 +41,7 @@ class OptimizationLoop:
             logger.info(f"Scaling: {decision['action']} -> {decision['replicas']}")
             self.actuator.scale(self.deployment_name, decision["replicas"])
 
-    def run(self):
+    def run(self) -> None:
         """Run the optimization loop continuously."""
         logger.info(f"Starting optimization loop for {self.deployment_name}")
         while True:
