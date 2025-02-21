@@ -13,6 +13,11 @@ from optimizer.config import (
 logger = logging.getLogger(__name__)
 
 
+def _clamp_percentage(value: float) -> float:
+    """Clamp value to 0-100 range."""
+    return max(0.0, min(value, 100.0))
+
+
 class PrometheusCollector:
     """Collects metrics from Prometheus.
 
@@ -73,7 +78,7 @@ class PrometheusCollector:
         if result:
             cpu_cores = float(result[0]["value"][1])
             percentage = (cpu_cores / self.cpu_limit) * 100
-            return min(percentage, 100.0)
+            return _clamp_percentage(percentage)
         return None
 
     def get_memory_usage(self, job: str = "microservice") -> float | None:
@@ -86,5 +91,5 @@ class PrometheusCollector:
         if result:
             memory_bytes = float(result[0]["value"][1])
             percentage = (memory_bytes / self.memory_limit_bytes) * 100
-            return min(percentage, 100.0)
+            return _clamp_percentage(percentage)
         return None
