@@ -1,7 +1,8 @@
 """Visualize experiment results."""
 
-import json
 from pathlib import Path
+
+from .utils import _DEFAULT_RESULTS_DIR, load_experiment_results
 
 try:
     import matplotlib.pyplot as plt
@@ -10,13 +11,7 @@ except ImportError:
     HAS_MATPLOTLIB = False
 
 
-def load_results(results_file: Path) -> dict:
-    """Load results from JSON file."""
-    with open(results_file) as f:
-        return json.load(f)
-
-
-def plot_comparison(results: dict, output_file: Path = None) -> None:
+def plot_comparison(results: dict, output_file: Path | None = None) -> None:
     """Plot bar chart comparing optimizers."""
     if not HAS_MATPLOTLIB:
         print("matplotlib not installed, skipping plot")
@@ -29,7 +24,7 @@ def plot_comparison(results: dict, output_file: Path = None) -> None:
     x = range(len(optimizers))
     width = 0.35
 
-    fig, ax = plt.subplots()
+    _fig, ax = plt.subplots()
     ax.bar([i - width/2 for i in x], scale_ups, width, label="Scale Up")
     ax.bar([i + width/2 for i in x], scale_downs, width, label="Scale Down")
 
@@ -46,18 +41,24 @@ def plot_comparison(results: dict, output_file: Path = None) -> None:
         plt.show()
 
 
+def find_latest_results(base_dir: Path | None = None) -> Path | None:
+    """Find the most recent experiment results directory."""
+    if base_dir is None:
+        base_dir = _DEFAULT_RESULTS_DIR
+    result_dirs = [d for d in base_dir.glob("*/*") if d.is_dir()]
+    if not result_dirs:
+        return None
+    return max(result_dirs, key=lambda d: d.stat().st_mtime)
+
+
 def main():
-    results_dir = Path("experiments/results")
-    # Find most recent results
-    result_files = list(results_dir.glob("*/results.json"))
-    if not result_files:
+    latest_dir = find_latest_results()
+    if not latest_dir:
         print("No results found")
         return
 
-    latest = max(result_files, key=lambda p: p.stat().st_mtime)
-    print(f"Loading {latest}")
-
-    results = load_results(latest)
+    print(f"Loading {latest_dir}")
+    results = load_experiment_results(latest_dir)
     plot_comparison(results)
 
 
