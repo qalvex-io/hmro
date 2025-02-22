@@ -1,21 +1,20 @@
 """Run multiple experiments in batch."""
 
+from collections.abc import Callable
 from datetime import datetime
-from pathlib import Path
 
-from .scenarios import generate_stable_load, generate_spiky_load, generate_daily_pattern
 from .compare_optimizers import run_comparison
+from .scenarios import generate_daily_pattern, generate_spiky_load, generate_stable_load
 from .utils import save_experiment_results
 
-
-SCENARIOS = {
+SCENARIOS: dict[str, Callable[..., list[float]]] = {
     "stable": generate_stable_load,
     "spiky": generate_spiky_load,
     "daily": generate_daily_pattern,
 }
 
 
-def run_batch(scenarios: list[str] = None, length: int = 200) -> dict:
+def run_batch(scenarios: list[str] | None = None, length: int = 200) -> dict:
     """Run comparison on multiple scenarios."""
     if scenarios is None:
         scenarios = list(SCENARIOS.keys())

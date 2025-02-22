@@ -1,6 +1,6 @@
 [project]
 name = "hmro"
-version = "0.4.0"
+version = "0.4.1"
 description = "Hybrid Microservice Resource Optimizer"
 requires-python = ">=3.13"
 
@@ -9,17 +9,39 @@ line-length = 100
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
-ignore = ["E501"]  # line too long - handled by formatter
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "RUF",  # ruff-specific
+]
+ignore = [
+    "E501",    # line too long - handled by formatter
+    "B008",    # function call in default argument
+    "SIM102",  # nested if - often more readable
+    "SIM108",  # ternary operator - sometimes less readable
+]
 
 [tool.ruff.format]
 quote-style = "double"
 
+[tool.ruff.lint.isort]
+known-first-party = ["optimizer", "experiments"]
+
 [tool.mypy]
 python_version = "3.13"
-warn_return_any = true
+warn_return_any = false  # too noisy with json.load, numpy, etc.
 warn_unused_ignores = true
 ignore_missing_imports = true
+no_implicit_optional = true
+strict_optional = true
+
+[[tool.mypy.overrides]]
+module = ["optimizer.collectors.prometheus", "optimizer.actuators.kubernetes"]
+ignore_errors = true  # external library stubs not available
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

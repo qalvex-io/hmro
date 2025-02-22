@@ -1,14 +1,19 @@
-.PHONY: test lint format run clean
+.PHONY: test lint lint-fix format check run clean
 
 test:
 	pytest tests/ -v
 
 lint:
-	ruff check optimizer/
-	mypy optimizer/
+	ruff check optimizer/ experiments/ tests/
+	mypy optimizer/ experiments/
+
+lint-fix:
+	ruff check --fix optimizer/ experiments/ tests/
 
 format:
-	ruff format optimizer/ tests/
+	ruff format optimizer/ experiments/ tests/
+
+check: lint test
 
 run:
 	python main.py

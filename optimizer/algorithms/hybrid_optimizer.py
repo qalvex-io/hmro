@@ -1,12 +1,20 @@
 """Hybrid optimizer combining rule-based and ML approaches."""
 
 import logging
-from typing import Dict, Any
+from typing import Any
 
-from .rule_based import RuleBasedOptimizer
 from .ml_optimizer import MLOptimizer
+from .rule_based import RuleBasedOptimizer
 
 logger = logging.getLogger(__name__)
+
+# Adaptive mode constants
+_ADAPTIVE_ERROR_WINDOW = 10
+_ADAPTIVE_HIGH_ERROR_THRESHOLD = 15.0
+_ADAPTIVE_LOW_ERROR_THRESHOLD = 5.0
+_ADAPTIVE_WEIGHT_STEP = 0.1
+_ADAPTIVE_WEIGHT_MIN = 0.2
+_ADAPTIVE_WEIGHT_MAX = 0.8
 
 
 class HybridOptimizer:
@@ -18,8 +26,8 @@ class HybridOptimizer:
         self._initial_weight = ml_weight
         self.ml_weight = ml_weight
         self.adaptive = adaptive
-        self._prediction_errors: list = []
-        self._last_prediction: float = None
+        self._prediction_errors: list[float] = []
+        self._last_prediction: float | None = None
 
     def reset_stats(self) -> None:
         """Reset adaptive statistics and restore initial weight."""
@@ -27,7 +35,7 @@ class HybridOptimizer:
         self._last_prediction = None
         self.ml_weight = self._initial_weight
 
-    def decide(self, cpu_usage: float, memory_usage: float, current_replicas: int) -> Dict[str, Any]:
+    def decide(self, cpu_usage: float, memory_usage: float, current_replicas: int) -> dict[str, Any]:
         """Make scaling decision combining both approaches."""
         # Track prediction error if we have a previous prediction
         if self._last_prediction is not None:
@@ -41,7 +49,7 @@ class HybridOptimizer:
         self._last_prediction = self.ml.predict_next()
 
         # Adjust weight in adaptive mode
-        if self.adaptive and len(self._prediction_errors) >= 10:
+        if self.adaptive and len(self._prediction_errors) >= _ADAPTIVE_ERROR_WINDOW:
             self._adjust_weight()
 
         # Get decisions from both
@@ -53,10 +61,10 @@ class HybridOptimizer:
 
     def _combine_decisions(
         self,
-        rule_decision: Dict[str, Any],
-        ml_decision: Dict[str, Any],
+        rule_decision: dict[str, Any],
+        ml_decision: dict[str, Any],
         current_replicas: int
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Combine rule-based and ML decisions."""
         # Fallback to rule-based if ML not ready
         if not self.ml._is_trained:
@@ -82,14 +90,14 @@ class HybridOptimizer:
 
     def _adjust_weight(self) -> None:
         """Adjust ml_weight based on recent prediction errors."""
-        recent_errors = self._prediction_errors[-10:]
+        recent_errors = self._prediction_errors[-_ADAPTIVE_ERROR_WINDOW:]
         avg_error = sum(recent_errors) / len(recent_errors)
 
         # If error is high, reduce ML weight
-        if avg_error > 15:
-            self.ml_weight = max(0.2, self.ml_weight - 0.1)
+        if avg_error > _ADAPTIVE_HIGH_ERROR_THRESHOLD:
+            self.ml_weight = max(_ADAPTIVE_WEIGHT_MIN, self.ml_weight - _ADAPTIVE_WEIGHT_STEP)
             logger.debug(f"High error ({avg_error:.1f}), reducing ML weight to {self.ml_weight}")
         # If error is low, increase ML weight
-        elif avg_error < 5:
-            self.ml_weight = min(0.8, self.ml_weight + 0.1)
+        elif avg_error < _ADAPTIVE_LOW_ERROR_THRESHOLD:
+            self.ml_weight = min(_ADAPTIVE_WEIGHT_MAX, self.ml_weight + _ADAPTIVE_WEIGHT_STEP)
             logger.debug(f"Low error ({avg_error:.1f}), increasing ML weight to {self.ml_weight}")

@@ -1,7 +1,9 @@
 """Load pattern generators for experiments."""
 
-import random
 import math
+import random
+
+from .utils import clamp
 
 
 def generate_stable_load(length: int = 100, base: float = 50.0) -> list[float]:
@@ -9,7 +11,7 @@ def generate_stable_load(length: int = 100, base: float = 50.0) -> list[float]:
     pattern = []
     for _ in range(length):
         noise = random.gauss(0, 5)
-        value = max(0, min(100, base + noise))
+        value = clamp(base + noise)
         pattern.append(value)
     return pattern
 
@@ -24,7 +26,7 @@ def generate_spiky_load(length: int = 100, spike_prob: float = 0.15) -> list[flo
         else:
             spike = 0
         noise = random.gauss(0, 8)
-        value = max(0, min(100, base + spike + noise))
+        value = clamp(base + spike + noise)
         pattern.append(value)
     return pattern
 
@@ -37,8 +39,8 @@ def generate_daily_pattern(length: int = 100) -> list[float]:
         hour = (i * 24 / length) % 24
         # Peak at 10-14, low at 2-6
         base = 30 + 40 * math.sin((hour - 6) * math.pi / 12)
-        base = max(10, min(90, base))
+        base = clamp(base, 10, 90)
         noise = random.gauss(0, 5)
-        value = max(0, min(100, base + noise))
+        value = clamp(base + noise)
         pattern.append(value)
     return pattern

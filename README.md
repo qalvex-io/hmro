@@ -17,7 +17,7 @@ Combine rule-based and ML-based methods for making scaling decisions:
 
 ## Requirements
 
-- Python 3.12+
+- Python 3.13+
 - Kubernetes cluster (minikube for local dev)
 - Prometheus for metrics
 
