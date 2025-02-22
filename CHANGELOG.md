@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2025-02-22
+
+Code quality improvements and refactoring.
+
+### Added
+
+- **BaseOptimizer**
+  - Abstract base class for all optimizers
+  - Common scaling logic (`_try_scale_up`, `_try_scale_down`, `_no_action`)
+  - Shared threshold parameters
+
+- **Utilities**
+  - `clamp()` function for experiments
+  - `_clamp_percentage()` helper in PrometheusCollector
+
+### Changed
+
+- RuleBasedOptimizer and MLOptimizer now inherit from BaseOptimizer
+- Extracted adaptive mode constants in HybridOptimizer
+- Improved type hints throughout codebase
+- Updated Python requirement to 3.13+
+- Enhanced ruff/mypy configuration
+
+### Fixed
+
+- Redundant API call in KubernetesActuator.scale()
+- Missing type annotations in loop.py
+
 ## [0.4.0] - 2025-02-19
 
 Experiment framework for optimizer comparison.
