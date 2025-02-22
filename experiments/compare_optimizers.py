@@ -5,7 +5,7 @@ from datetime import datetime
 
 from optimizer.algorithms import HybridOptimizer, MLOptimizer, RuleBasedOptimizer
 
-from .utils import save_experiment_results
+from .utils import clamp, save_experiment_results
 
 
 def generate_load_pattern(length: int = 100) -> list[float]:
@@ -14,7 +14,7 @@ def generate_load_pattern(length: int = 100) -> list[float]:
     base = 50.0
     for _ in range(length):
         noise = random.gauss(0, 10)
-        value = max(0, min(100, base + noise))
+        value = clamp(base + noise)
         pattern.append(value)
     return pattern
 

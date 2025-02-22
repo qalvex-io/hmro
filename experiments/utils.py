@@ -8,6 +8,11 @@ from pathlib import Path
 _DEFAULT_RESULTS_DIR = Path(__file__).parent / "results"
 
 
+def clamp(value: float, min_val: float = 0.0, max_val: float = 100.0) -> float:
+    """Clamp value to specified range."""
+    return max(min_val, min(value, max_val))
+
+
 def save_experiment_results(
     experiment_name: str,
     results: dict,
