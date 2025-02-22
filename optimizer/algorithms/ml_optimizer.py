@@ -5,36 +5,25 @@ from typing import Any
 
 import numpy as np
 
-from optimizer.config import (
-    DEFAULT_CPU_LOWER,
-    DEFAULT_CPU_UPPER,
-    DEFAULT_WINDOW_SIZE,
-    MAX_REPLICAS,
-    MIN_REPLICAS,
-    MIN_TRAINING_SAMPLES,
-)
+from optimizer.config import DEFAULT_WINDOW_SIZE, MIN_TRAINING_SAMPLES
 from optimizer.predictors import RandomForestPredictor
+
+from .base import BaseOptimizer
 
 logger = logging.getLogger(__name__)
 
 
-class MLOptimizer:
+class MLOptimizer(BaseOptimizer):
     """Optimizer that uses ML to predict future load."""
 
     def __init__(
         self,
         predictor=None,
-        cpu_upper: float = DEFAULT_CPU_UPPER,
-        cpu_lower: float = DEFAULT_CPU_LOWER,
-        min_replicas: int = MIN_REPLICAS,
-        max_replicas: int = MAX_REPLICAS,
-        window_size: int = DEFAULT_WINDOW_SIZE
+        window_size: int = DEFAULT_WINDOW_SIZE,
+        **kwargs,
     ):
+        super().__init__(**kwargs)
         self.predictor = predictor or RandomForestPredictor()
-        self.cpu_upper = cpu_upper
-        self.cpu_lower = cpu_lower
-        self.min_replicas = min_replicas
-        self.max_replicas = max_replicas
         self.window_size = window_size
         self._history: list[float] = []
         self._is_trained = False
@@ -82,30 +71,20 @@ class MLOptimizer:
         predicted = self.predict_next()
 
         if predicted is None:
-            return {"action": "no_action", "replicas": current_replicas}
+            return self._no_action(current_replicas)
 
         if predicted > self.cpu_upper:
-            new = min(current_replicas + 1, self.max_replicas)
-            if new > current_replicas:
-                return {
-                    "action": "scale_up",
-                    "replicas": new,
-                    "reason": "predicted_high",
-                    "predicted_cpu": predicted
-                }
+            result = self._try_scale_up(current_replicas, "predicted_high")
+            if result:
+                result["predicted_cpu"] = predicted
+                return result
 
         if predicted < self.cpu_lower:
-            new = max(current_replicas - 1, self.min_replicas)
-            if new < current_replicas:
-                return {
-                    "action": "scale_down",
-                    "replicas": new,
-                    "reason": "predicted_low",
-                    "predicted_cpu": predicted
-                }
+            result = self._try_scale_down(current_replicas, "predicted_low")
+            if result:
+                result["predicted_cpu"] = predicted
+                return result
 
-        return {
-            "action": "no_action",
-            "replicas": current_replicas,
-            "predicted_cpu": predicted
-        }
+        result = self._no_action(current_replicas)
+        result["predicted_cpu"] = predicted
+        return result

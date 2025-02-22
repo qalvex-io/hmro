@@ -1,19 +1,14 @@
 import logging
 from typing import Any
 
-from optimizer.config import (
-    DEFAULT_CPU_LOWER,
-    DEFAULT_CPU_UPPER,
-    DEFAULT_MEMORY_LOWER,
-    DEFAULT_MEMORY_UPPER,
-    MAX_REPLICAS,
-    MIN_REPLICAS,
-)
+from optimizer.config import DEFAULT_MEMORY_LOWER, DEFAULT_MEMORY_UPPER
+
+from .base import BaseOptimizer
 
 logger = logging.getLogger(__name__)
 
 
-class RuleBasedOptimizer:
+class RuleBasedOptimizer(BaseOptimizer):
     """Simple threshold-based optimizer.
 
     Scale up when:
@@ -26,34 +21,14 @@ class RuleBasedOptimizer:
 
     def __init__(
         self,
-        cpu_upper: float = DEFAULT_CPU_UPPER,
-        cpu_lower: float = DEFAULT_CPU_LOWER,
         mem_upper: float = DEFAULT_MEMORY_UPPER,
         mem_lower: float = DEFAULT_MEMORY_LOWER,
-        min_replicas: int = MIN_REPLICAS,
-        max_replicas: int = MAX_REPLICAS
+        **kwargs,
     ):
-        self.cpu_upper = cpu_upper
-        self.cpu_lower = cpu_lower
+        super().__init__(**kwargs)
         self.mem_upper = mem_upper
         self.mem_lower = mem_lower
-        self.min_replicas = min_replicas
-        self.max_replicas = max_replicas
         self._decision_history: list[dict[str, Any]] = []
-
-    def _try_scale_up(self, current: int, reason: str) -> dict[str, Any] | None:
-        """Try to scale up, return result or None if at max."""
-        new = min(current + 1, self.max_replicas)
-        if new > current:
-            return {"action": "scale_up", "replicas": new, "reason": reason}
-        return None
-
-    def _try_scale_down(self, current: int, reason: str) -> dict[str, Any] | None:
-        """Try to scale down, return result or None if at min."""
-        new = max(current - 1, self.min_replicas)
-        if new < current:
-            return {"action": "scale_down", "replicas": new, "reason": reason}
-        return None
 
     def _record_decision(self, decision: dict[str, Any], cpu: float | None, memory: float | None) -> None:
         """Record decision to history."""
@@ -112,7 +87,7 @@ class RuleBasedOptimizer:
 
         if cpu_usage is None:
             logger.warning("CPU usage is None, no action")
-            return {"action": "no_action", "replicas": current_replicas}
+            return self._no_action(current_replicas)
 
         # Scale up if either CPU or memory is high
         if cpu_usage > self.cpu_upper:
@@ -121,14 +96,14 @@ class RuleBasedOptimizer:
                 logger.info(f"CPU {cpu_usage:.1f}% > {self.cpu_upper}%, scaling up")
                 return result
             logger.warning(f"Cannot scale up: already at max ({self.max_replicas})")
-            return {"action": "no_action", "replicas": current_replicas, "reason": "at_max"}
+            return self._no_action(current_replicas, "at_max")
 
         if memory_usage is not None and memory_usage > self.mem_upper:
             result = self._try_scale_up(current_replicas, "high_memory")
             if result:
                 logger.info(f"Memory {memory_usage:.1f}% > {self.mem_upper}%, scaling up")
                 return result
-            return {"action": "no_action", "replicas": current_replicas, "reason": "at_max"}
+            return self._no_action(current_replicas, "at_max")
 
         # Scale down only if both CPU and memory are low
         if cpu_usage < self.cpu_lower:
@@ -137,6 +112,6 @@ class RuleBasedOptimizer:
                 if result:
                     logger.info(f"Low load (CPU {cpu_usage:.1f}%), scaling down")
                     return result
-                return {"action": "no_action", "replicas": current_replicas, "reason": "at_min"}
+                return self._no_action(current_replicas, "at_min")
 
-        return {"action": "no_action", "replicas": current_replicas}
+        return self._no_action(current_replicas)
