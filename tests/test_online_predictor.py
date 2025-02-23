@@ -1,6 +1,8 @@
 """Tests for online predictors."""
 
-from optimizer.predictors import RiverPredictor, RunningMeanPredictor
+import numpy as np
+
+from optimizer.predictors import HybridPredictor, RiverPredictor, RunningMeanPredictor
 
 
 class TestRunningMeanPredictor:
@@ -47,3 +49,39 @@ class TestRiverPredictor:
         params = predictor.get_params()
         assert params["learning_rate"] == 0.05
         assert params["count"] == 1
+
+
+class MockPredictor:
+    """Mock static predictor for testing."""
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return np.full(len(X), 50.0)
+
+
+class TestHybridPredictor:
+    def test_uses_base_predictor(self):
+        base = MockPredictor()
+        hybrid = HybridPredictor(base, correction_alpha=0.3)
+
+        features = {f"t_{i}": 50.0 for i in range(5)}
+        result = hybrid.predict_one(features)
+        assert result == 50.0
+
+    def test_learns_correction(self):
+        base = MockPredictor()
+        hybrid = HybridPredictor(base, correction_alpha=1.0)
+
+        features = {f"t_{i}": 50.0 for i in range(5)}
+        hybrid.learn_one(features, 60.0)  # Error = 60 - 50 = 10
+
+        result = hybrid.predict_one(features)
+        assert result == 60.0  # 50 + 10 correction
+
+    def test_params(self):
+        base = MockPredictor()
+        hybrid = HybridPredictor(base, correction_alpha=0.5)
+        hybrid.learn_one({f"t_{i}": 50.0 for i in range(5)}, 70.0)
+
+        params = hybrid.get_params()
+        assert params["count"] == 1
+        assert params["last_error"] == 20.0
