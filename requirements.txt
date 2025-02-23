@@ -5,6 +5,13 @@ kubernetes==31.0.0
 # ML
 numpy==2.2.1
 scikit-learn==1.6.1
+river==0.22.0
+
+# Analysis
+pandas==2.2.3
+statsmodels==0.14.4
+seaborn==0.13.2
+jupyter==1.1.1
 
 # Development
 pytest==8.3.4
