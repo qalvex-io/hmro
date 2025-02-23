@@ -2,14 +2,15 @@
 
 from .base import BasePredictor
 from .linear import LinearPredictor
-from .online import OnlinePredictor, RiverPredictor, RunningMeanPredictor
+from .online import HybridPredictor, OnlinePredictor, RiverPredictor, RunningMeanPredictor
 from .random_forest import RandomForestPredictor
 
 __all__ = [
     "BasePredictor",
+    "HybridPredictor",
     "LinearPredictor",
-    "RandomForestPredictor",
     "OnlinePredictor",
+    "RandomForestPredictor",
     "RiverPredictor",
     "RunningMeanPredictor",
 ]

@@ -128,3 +128,60 @@ class RiverPredictor(OnlinePredictor):
             "weights": dict(self._model.weights),
             "count": self._count,
         }
+
+
+class HybridPredictor(OnlinePredictor):
+    """Combines static predictor with online error correction.
+
+    Uses a base static predictor and learns residual errors online
+    to adapt to distribution shifts.
+    """
+
+    def __init__(
+        self,
+        base_predictor: Any,
+        correction_alpha: float = 0.3,
+    ):
+        """Initialize hybrid predictor.
+
+        Args:
+            base_predictor: Pre-trained static predictor with predict method.
+            correction_alpha: Smoothing factor for error correction.
+        """
+        self._base = base_predictor
+        self._correction = RunningMeanPredictor(alpha=correction_alpha)
+        self._last_error: float = 0.0
+        self._count = 0
+
+    def learn_one(self, x: dict[str, float], y: float) -> None:
+        """Learn from prediction error."""
+        # Get base prediction
+        import numpy as np
+        features = np.array([[x.get(f"t_{i}", 0.0) for i in range(5)]])
+        base_pred = self._base.predict(features)[0]
+
+        # Learn the error as correction
+        error = y - base_pred
+        self._correction.learn_one({}, error)
+        self._last_error = error
+        self._count += 1
+
+    def predict_one(self, x: dict[str, float]) -> float:
+        """Predict using base + correction."""
+        import numpy as np
+        features = np.array([[x.get(f"t_{i}", 0.0) for i in range(5)]])
+        base_pred = self._base.predict(features)[0]
+
+        # Add learned correction only if we have learned something
+        if self._count > 0:
+            correction = self._correction.predict_one({})
+            return base_pred + correction
+        return base_pred
+
+    def get_params(self) -> dict[str, Any]:
+        """Get hybrid predictor parameters."""
+        return {
+            "count": self._count,
+            "last_error": self._last_error,
+            "correction": self._correction.get_params(),
+        }
