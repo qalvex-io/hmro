@@ -47,3 +47,43 @@ class OnlinePredictor(ABC):
     def get_params(self) -> dict[str, Any]:
         """Get model parameters."""
         pass
+
+
+class RunningMeanPredictor(OnlinePredictor):
+    """Simple predictor using exponential moving average.
+
+    Good baseline for comparison with more complex online models.
+    """
+
+    def __init__(self, alpha: float = 0.3):
+        """Initialize predictor.
+
+        Args:
+            alpha: Smoothing factor (0 < alpha <= 1).
+                   Higher values give more weight to recent observations.
+        """
+        self.alpha = alpha
+        self._mean: float | None = None
+        self._count = 0
+
+    def learn_one(self, x: dict[str, float], y: float) -> None:
+        """Update running mean with new observation."""
+        if self._mean is None:
+            self._mean = y
+        else:
+            self._mean = self.alpha * y + (1 - self.alpha) * self._mean
+        self._count += 1
+
+    def predict_one(self, x: dict[str, float]) -> float:
+        """Predict using current mean."""
+        if self._mean is None:
+            return 50.0  # Default to middle of range
+        return self._mean
+
+    def get_params(self) -> dict[str, Any]:
+        """Get current parameters."""
+        return {
+            "alpha": self.alpha,
+            "mean": self._mean,
+            "count": self._count,
+        }
