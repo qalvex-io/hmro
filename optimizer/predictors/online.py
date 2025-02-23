@@ -40,7 +40,7 @@ class OnlinePredictor(ABC):
             X: List of feature dictionaries
             y: List of target values
         """
-        for xi, yi in zip(X, y):
+        for xi, yi in zip(X, y, strict=True):
             self.learn_one(xi, yi)
 
     @abstractmethod
