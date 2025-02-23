@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2025-02-23
+
+Online learning predictors for adaptive optimization.
+
+### Added
+
+- **Online Predictors**
+  - OnlinePredictor base class with learn_one/predict_one interface
+  - RunningMeanPredictor using exponential moving average
+  - RiverPredictor using river library for incremental learning
+  - HybridPredictor combining static predictor with online error correction
+
+- **Analysis Tools**
+  - Jupyter notebook for experiment analysis
+  - Seaborn integration for visualization
+
+- **Experiment Improvements**
+  - Online vs static predictor comparison
+  - Multiple load scenarios (stable, spiky, daily)
+  - Result saving with timestamps
+
+### Changed
+
+- Added river, pandas, statsmodels, seaborn, jupyter dependencies
+
 ## [0.4.1] - 2025-02-22
 
 Code quality improvements and refactoring.
