@@ -87,3 +87,44 @@ class RunningMeanPredictor(OnlinePredictor):
             "mean": self._mean,
             "count": self._count,
         }
+
+
+class RiverPredictor(OnlinePredictor):
+    """Online predictor using river library.
+
+    Uses linear regression with stochastic gradient descent
+    for incremental learning.
+    """
+
+    def __init__(self, learning_rate: float = 0.01):
+        """Initialize river-based predictor.
+
+        Args:
+            learning_rate: Learning rate for SGD optimizer.
+        """
+        from river import linear_model, optim
+
+        self.learning_rate = learning_rate
+        self._model = linear_model.LinearRegression(
+            optimizer=optim.SGD(learning_rate)
+        )
+        self._count = 0
+
+    def learn_one(self, x: dict[str, float], y: float) -> None:
+        """Update model with single observation."""
+        self._model.learn_one(x, y)
+        self._count += 1
+
+    def predict_one(self, x: dict[str, float]) -> float:
+        """Predict using current model."""
+        if self._count == 0:
+            return 50.0  # Default before any training
+        return self._model.predict_one(x)
+
+    def get_params(self) -> dict[str, Any]:
+        """Get model parameters."""
+        return {
+            "learning_rate": self.learning_rate,
+            "weights": dict(self._model.weights),
+            "count": self._count,
+        }
