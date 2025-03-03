@@ -8,7 +8,7 @@ from typing import Any
 from .actuators import KubernetesActuator
 from .algorithms import RuleBasedOptimizer
 from .collectors import PrometheusCollector
-from .config import DEFAULT_LOOP_INTERVAL
+from .config import DEFAULT_COOLDOWN_SECONDS, DEFAULT_LOOP_INTERVAL
 
 logging.basicConfig(
     level=logging.INFO,
@@ -35,10 +35,12 @@ class OptimizationLoop:
         deployment_name: str,
         namespace: str = "default",
         interval: int = DEFAULT_LOOP_INTERVAL,
+        cooldown: int = DEFAULT_COOLDOWN_SECONDS,
     ):
         self.deployment_name = deployment_name
         self.namespace = namespace
         self.interval = interval
+        self.cooldown = cooldown
 
         self.collector = PrometheusCollector()
         self.algorithm = RuleBasedOptimizer()
@@ -46,6 +48,7 @@ class OptimizationLoop:
 
         self._running = False
         self._state = LoopState()
+        self._last_scale_time: float = 0.0
 
     @property
     def state(self) -> LoopState:
@@ -73,14 +76,19 @@ class OptimizationLoop:
             self._state.replicas,
         )
 
-        # Act
+        # Act (with cooldown check)
         if self._state.decision["action"] != "no_action":
-            new_replicas = self._state.decision["replicas"]
-            logger.info(
-                f"Scaling {self.deployment_name}: "
-                f"{self._state.decision['action']} -> {new_replicas} replicas"
-            )
-            self.actuator.scale(self.deployment_name, new_replicas)
+            elapsed = time.time() - self._last_scale_time
+            if elapsed < self.cooldown:
+                logger.debug(f"In cooldown, {self.cooldown - elapsed:.0f}s remaining")
+            else:
+                new_replicas = self._state.decision["replicas"]
+                logger.info(
+                    f"Scaling {self.deployment_name}: "
+                    f"{self._state.decision['action']} -> {new_replicas} replicas"
+                )
+                self.actuator.scale(self.deployment_name, new_replicas)
+                self._last_scale_time = time.time()
 
         return self._state.decision
 
