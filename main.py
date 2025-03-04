@@ -17,12 +17,14 @@ def main():
     parser.add_argument("deployment", help="Deployment name to optimize")
     parser.add_argument("--namespace", default="default", help="Kubernetes namespace")
     parser.add_argument("--interval", type=int, default=30, help="Loop interval in seconds")
+    parser.add_argument("--simulation", action="store_true", help="Run without actual scaling")
     args = parser.parse_args()
 
     loop = OptimizationLoop(
         deployment_name=args.deployment,
         namespace=args.namespace,
         interval=args.interval,
+        simulation=args.simulation,
     )
     loop.run()
 

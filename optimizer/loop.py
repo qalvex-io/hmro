@@ -36,11 +36,13 @@ class OptimizationLoop:
         namespace: str = "default",
         interval: int = DEFAULT_LOOP_INTERVAL,
         cooldown: int = DEFAULT_COOLDOWN_SECONDS,
+        simulation: bool = False,
     ):
         self.deployment_name = deployment_name
         self.namespace = namespace
         self.interval = interval
         self.cooldown = cooldown
+        self.simulation = simulation
 
         self.collector = PrometheusCollector()
         self.algorithm = RuleBasedOptimizer()
@@ -83,18 +85,25 @@ class OptimizationLoop:
                 logger.debug(f"In cooldown, {self.cooldown - elapsed:.0f}s remaining")
             else:
                 new_replicas = self._state.decision["replicas"]
-                logger.info(
-                    f"Scaling {self.deployment_name}: "
-                    f"{self._state.decision['action']} -> {new_replicas} replicas"
-                )
-                self.actuator.scale(self.deployment_name, new_replicas)
+                if self.simulation:
+                    logger.info(
+                        f"[SIM] Would scale {self.deployment_name}: "
+                        f"{self._state.decision['action']} -> {new_replicas}"
+                    )
+                else:
+                    logger.info(
+                        f"Scaling {self.deployment_name}: "
+                        f"{self._state.decision['action']} -> {new_replicas} replicas"
+                    )
+                    self.actuator.scale(self.deployment_name, new_replicas)
                 self._last_scale_time = time.time()
 
         return self._state.decision
 
     def run(self) -> None:
         """Run the optimization loop continuously."""
-        logger.info(f"Starting optimization loop for {self.deployment_name}")
+        mode = "[SIMULATION] " if self.simulation else ""
+        logger.info(f"{mode}Starting optimization loop for {self.deployment_name}")
         self._running = True
         while self._running:
             try:
