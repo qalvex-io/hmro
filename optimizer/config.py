@@ -20,6 +20,7 @@ DEFAULT_RANDOM_STATE: Final[int] = 42
 
 # Optimization loop
 DEFAULT_LOOP_INTERVAL: Final[int] = 30
+DEFAULT_COOLDOWN_SECONDS: Final[int] = 60
 
 # Prometheus defaults
 DEFAULT_PROMETHEUS_URL: Final[str] = "http://localhost:9090"

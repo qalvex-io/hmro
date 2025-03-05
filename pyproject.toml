@@ -1,6 +1,6 @@
 [project]
 name = "hmro"
-version = "0.5.0"
+version = "0.6.0"
 description = "Hybrid Microservice Resource Optimizer"
 requires-python = ">=3.13"
 

@@ -1,7 +1,7 @@
 """Tests for ML predictors."""
 
-import pytest
 import numpy as np
+
 from optimizer.predictors import LinearPredictor, RandomForestPredictor
 from optimizer.predictors.metrics import mae, rmse
 
