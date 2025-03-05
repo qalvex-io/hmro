@@ -1,6 +1,7 @@
 """Multi-deployment runner for optimization loops."""
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from .config import DEFAULT_LOOP_INTERVAL
@@ -21,9 +22,10 @@ class DeploymentConfig:
 class MultiDeploymentRunner:
     """Runs optimization loops for multiple deployments."""
 
-    def __init__(self):
+    def __init__(self, parallel: bool = False):
         self._loops: list[OptimizationLoop] = []
         self._configs: list[DeploymentConfig] = []
+        self._parallel = parallel
 
     def add_deployment(self, config: DeploymentConfig) -> None:
         """Add a deployment to optimize."""
@@ -38,10 +40,11 @@ class MultiDeploymentRunner:
 
     def run_once(self) -> list[dict]:
         """Run one optimization cycle for all deployments."""
-        results = []
-        for loop in self._loops:
-            result = loop.run_once()
-            results.append(result)
+        if self._parallel and len(self._loops) > 1:
+            with ThreadPoolExecutor(max_workers=len(self._loops)) as executor:
+                results = list(executor.map(lambda loop: loop.run_once(), self._loops))
+        else:
+            results = [loop.run_once() for loop in self._loops]
         return results
 
     def stop(self) -> None:
