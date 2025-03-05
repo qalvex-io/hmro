@@ -1,12 +1,11 @@
 """Tests for MLOptimizer."""
 
-import pytest
-import numpy as np
 from optimizer.algorithms import MLOptimizer
-from optimizer.predictors import RandomForestPredictor
 from optimizer.config import (
-    DEFAULT_CPU_UPPER, DEFAULT_CPU_LOWER,
-    DEFAULT_WINDOW_SIZE, MIN_TRAINING_SAMPLES
+    DEFAULT_CPU_LOWER,
+    DEFAULT_CPU_UPPER,
+    DEFAULT_WINDOW_SIZE,
+    MIN_TRAINING_SAMPLES,
 )
 
 
@@ -61,7 +60,7 @@ class TestMLOptimizer:
     def test_min_training_samples(self):
         optimizer = MLOptimizer()
         min_required = DEFAULT_WINDOW_SIZE + MIN_TRAINING_SAMPLES
-        for i in range(min_required - 1):
+        for _ in range(min_required - 1):
             optimizer.update(50.0)
         assert optimizer.train() is False
 

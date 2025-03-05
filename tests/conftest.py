@@ -1,11 +1,11 @@
 """Pytest fixtures for HMRO tests."""
 
-import pytest
-from unittest.mock import Mock, MagicMock
+from unittest.mock import MagicMock
 
-from optimizer.collectors import PrometheusCollector
+import pytest
+
 from optimizer.algorithms import RuleBasedOptimizer
-from optimizer.actuators import KubernetesActuator
+from optimizer.collectors import PrometheusCollector
 
 
 @pytest.fixture

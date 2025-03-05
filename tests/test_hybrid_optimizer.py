@@ -1,6 +1,5 @@
 """Tests for HybridOptimizer."""
 
-import pytest
 from optimizer.algorithms import HybridOptimizer
 
 

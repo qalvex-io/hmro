@@ -5,9 +5,9 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from optimizer.collectors import PrometheusCollector
-from optimizer.algorithms import RuleBasedOptimizer
 from optimizer.actuators import KubernetesActuator
+from optimizer.algorithms import RuleBasedOptimizer
+from optimizer.collectors import PrometheusCollector
 
 
 def run_integration_test(prometheus_url="http://localhost:9091", namespace="hmro"):
@@ -107,8 +107,8 @@ if __name__ == "__main__":
 
     results = run_integration_test(args.prometheus_url, args.namespace)
 
-    print(f"\nIntegration Test Results")
-    print(f"========================")
+    print("\nIntegration Test Results")
+    print("========================")
     print(f"Passed: {results['passed']}, Failed: {results['failed']}")
     for test in results["tests"]:
         status = "PASS" if test["passed"] else "FAIL"
