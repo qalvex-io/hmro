@@ -1,57 +1,117 @@
+"""Main optimization loop."""
+
 import logging
 import time
+from dataclasses import dataclass
+from typing import Any
 
 from .actuators import KubernetesActuator
 from .algorithms import RuleBasedOptimizer
 from .collectors import PrometheusCollector
-from .config import DEFAULT_LOOP_INTERVAL
+from .config import DEFAULT_COOLDOWN_SECONDS, DEFAULT_LOOP_INTERVAL
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
 
 
-class OptimizationLoop:
-    """Main optimization loop that ties collector, algorithm and actuator."""
+@dataclass
+class LoopState:
+    """State of a single optimization cycle."""
 
-    def __init__(self, deployment_name: str, interval: int = DEFAULT_LOOP_INTERVAL):
+    cpu: float = 0.0
+    memory: float = 0.0
+    replicas: int = 0
+    decision: dict[str, Any] | None = None
+
+
+class OptimizationLoop:
+    """Main optimization loop implementing collect-decide-act cycle."""
+
+    def __init__(
+        self,
+        deployment_name: str,
+        namespace: str = "default",
+        interval: int = DEFAULT_LOOP_INTERVAL,
+        cooldown: int = DEFAULT_COOLDOWN_SECONDS,
+        simulation: bool = False,
+    ):
         self.deployment_name = deployment_name
+        self.namespace = namespace
         self.interval = interval
+        self.cooldown = cooldown
+        self.simulation = simulation
+
         self.collector = PrometheusCollector()
         self.algorithm = RuleBasedOptimizer()
-        self.actuator = KubernetesActuator()
+        self.actuator = KubernetesActuator(namespace=namespace)
 
-    def run_once(self) -> None:
+        self._running = False
+        self._state = LoopState()
+        self._last_scale_time: float = 0.0
+
+    @property
+    def state(self) -> LoopState:
+        """Get current loop state."""
+        return self._state
+
+    def run_once(self) -> dict[str, Any]:
         """Run a single optimization cycle."""
-        cpu = self.collector.get_cpu_usage()
-        memory = self.collector.get_memory_usage()
-        replicas = self.actuator.get_replicas(self.deployment_name)
+        self._state = LoopState()
 
-        if replicas is None:
-            logger.error(f"Could not get replicas for {self.deployment_name}")
-            return
+        # Collect
+        self._state.cpu = self.collector.get_cpu_usage()
+        self._state.memory = self.collector.get_memory_usage()
+        self._state.replicas = self.actuator.get_replicas(self.deployment_name) or 0
 
-        logger.info(f"Metrics: CPU={cpu}%, Memory={memory}%, Replicas={replicas}")
+        logger.info(
+            f"Metrics: CPU={self._state.cpu:.1f}%, "
+            f"Memory={self._state.memory:.1f}%, Replicas={self._state.replicas}"
+        )
 
-        decision = self.algorithm.decide(cpu, memory, replicas)
+        # Decide
+        self._state.decision = self.algorithm.decide(
+            self._state.cpu,
+            self._state.memory,
+            self._state.replicas,
+        )
 
-        if decision["action"] != "no_action":
-            logger.info(f"Scaling: {decision['action']} -> {decision['replicas']}")
-            self.actuator.scale(self.deployment_name, decision["replicas"])
+        # Act (with cooldown check)
+        if self._state.decision["action"] != "no_action":
+            elapsed = time.time() - self._last_scale_time
+            if elapsed < self.cooldown:
+                logger.debug(f"In cooldown, {self.cooldown - elapsed:.0f}s remaining")
+            else:
+                new_replicas = self._state.decision["replicas"]
+                if self.simulation:
+                    logger.info(
+                        f"[SIM] Would scale {self.deployment_name}: "
+                        f"{self._state.decision['action']} -> {new_replicas}"
+                    )
+                else:
+                    logger.info(
+                        f"Scaling {self.deployment_name}: "
+                        f"{self._state.decision['action']} -> {new_replicas} replicas"
+                    )
+                    self.actuator.scale(self.deployment_name, new_replicas)
+                self._last_scale_time = time.time()
+
+        return self._state.decision
 
     def run(self) -> None:
         """Run the optimization loop continuously."""
-        logger.info(f"Starting optimization loop for {self.deployment_name}")
-        while True:
+        mode = "[SIMULATION] " if self.simulation else ""
+        logger.info(f"{mode}Starting optimization loop for {self.deployment_name}")
+        self._running = True
+        while self._running:
             try:
                 self.run_once()
             except Exception as e:
                 logger.error(f"Error in optimization loop: {e}")
             time.sleep(self.interval)
 
-
-if __name__ == "__main__":
-    loop = OptimizationLoop("test-microservice")
-    loop.run()
+    def stop(self) -> None:
+        """Stop the optimization loop."""
+        self._running = False

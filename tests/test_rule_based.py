@@ -1,5 +1,3 @@
-import pytest
-from optimizer.algorithms import RuleBasedOptimizer
 
 
 class TestRuleBasedOptimizer:

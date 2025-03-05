@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2025-03-05
+
+Main optimization loop with multi-deployment support.
+
+### Added
+
+- **Optimization Loop**
+  - LoopState dataclass for tracking cycle state
+  - Cooldown mechanism between scaling operations
+  - Simulation mode for testing without actual scaling
+  - Configurable interval and namespace parameters
+
+- **Multi-Deployment Runner**
+  - DeploymentConfig for per-deployment settings
+  - Sequential and parallel execution modes
+  - ThreadPoolExecutor for concurrent optimization
+
+- **CLI Entry Point**
+  - main.py with argparse for command-line usage
+  - Support for --simulation, --interval, --namespace flags
+
+### Changed
+
+- Restructured loop.py with state tracking pattern
+
 ## [0.5.0] - 2025-02-23
 
 Online learning predictors for adaptive optimization.
