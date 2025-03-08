@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2025-03-08
+
+YAML configuration file support with per-deployment settings.
+
+### Added
+
+- **Configuration Loader**
+  - YAML config file loading with PyYAML
+  - Validation with descriptive error messages
+  - Example config file (config.example.yaml)
+
+- **Configuration Dataclasses**
+  - PrometheusConfig for connection settings
+  - DeploymentSettings for per-deployment thresholds and limits
+  - OptimizerConfig as top-level container
+
+- **Defaults System**
+  - Global defaults section for common settings
+  - Per-deployment overrides take precedence
+  - All settings have sensible defaults from config.py
+
+### Changed
+
+- OptimizationLoop now accepts all config parameters
+- main.py supports --config flag for file-based configuration
+- Thresholds and replica limits configurable per deployment
+
 ## [0.6.0] - 2025-03-05
 
 Main optimization loop with multi-deployment support.

@@ -1,0 +1,40 @@
+# HMRO Configuration Example
+# Copy this file to config.yaml and adjust for your environment
+
+# Prometheus connection
+prometheus:
+  url: http://localhost:9090
+  timeout: 10
+
+# Global settings
+parallel: false
+simulation: false
+
+# Default settings for all deployments
+defaults:
+  namespace: hmro
+  interval: 30
+  cooldown: 60
+  cpu_upper: 80
+  cpu_lower: 20
+  memory_upper: 85
+  memory_lower: 25
+  min_replicas: 1
+  max_replicas: 10
+
+# Deployments to optimize
+deployments:
+  - name: api-server
+    namespace: production
+    interval: 15
+    cpu_upper: 70
+    cpu_lower: 30
+    min_replicas: 2
+    max_replicas: 20
+
+  - name: worker
+    # uses all defaults
+
+  - name: cache
+    memory_upper: 90
+    max_replicas: 5
