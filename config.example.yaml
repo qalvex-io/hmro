@@ -1,6 +1,9 @@
 # HMRO Configuration Example
 # Copy this file to config.yaml and adjust for your environment
 
+# Run optimization loops in parallel (default: false)
+parallel: false
+
 defaults:
   namespace: hmro
   interval: 30
