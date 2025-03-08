@@ -8,7 +8,17 @@ from typing import Any
 from .actuators import KubernetesActuator
 from .algorithms import RuleBasedOptimizer
 from .collectors import PrometheusCollector
-from .config import DEFAULT_COOLDOWN_SECONDS, DEFAULT_LOOP_INTERVAL
+from .config import (
+    DEFAULT_COOLDOWN_SECONDS,
+    DEFAULT_CPU_LOWER,
+    DEFAULT_CPU_UPPER,
+    DEFAULT_LOOP_INTERVAL,
+    DEFAULT_MEMORY_LOWER,
+    DEFAULT_MEMORY_UPPER,
+    DEFAULT_PROMETHEUS_URL,
+    MAX_REPLICAS,
+    MIN_REPLICAS,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -37,6 +47,13 @@ class OptimizationLoop:
         interval: int = DEFAULT_LOOP_INTERVAL,
         cooldown: int = DEFAULT_COOLDOWN_SECONDS,
         simulation: bool = False,
+        prometheus_url: str = DEFAULT_PROMETHEUS_URL,
+        cpu_upper: int = DEFAULT_CPU_UPPER,
+        cpu_lower: int = DEFAULT_CPU_LOWER,
+        memory_upper: int = DEFAULT_MEMORY_UPPER,
+        memory_lower: int = DEFAULT_MEMORY_LOWER,
+        min_replicas: int = MIN_REPLICAS,
+        max_replicas: int = MAX_REPLICAS,
     ):
         self.deployment_name = deployment_name
         self.namespace = namespace
@@ -44,8 +61,15 @@ class OptimizationLoop:
         self.cooldown = cooldown
         self.simulation = simulation
 
-        self.collector = PrometheusCollector()
-        self.algorithm = RuleBasedOptimizer()
+        self.collector = PrometheusCollector(url=prometheus_url)
+        self.algorithm = RuleBasedOptimizer(
+            cpu_upper=cpu_upper,
+            cpu_lower=cpu_lower,
+            mem_upper=memory_upper,
+            mem_lower=memory_lower,
+            min_replicas=min_replicas,
+            max_replicas=max_replicas,
+        )
         self.actuator = KubernetesActuator(namespace=namespace)
 
         self._running = False
