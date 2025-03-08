@@ -6,9 +6,8 @@ import logging
 import sys
 import time
 
-from optimizer.config_loader import get_deployments, load_config, validate_config
+from optimizer.config_loader import ConfigError, load_and_parse
 from optimizer.loop import OptimizationLoop
-from optimizer.runner import MultiDeploymentRunner
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,40 +27,57 @@ def run_single(args):
     loop.run()
 
 
-def run_from_config(config_path: str, simulation: bool = False):
+def run_from_config(config_path: str, cli_simulation: bool = False):
     """Run optimizer using configuration file."""
     try:
-        config = load_config(config_path)
+        config = load_and_parse(config_path)
     except FileNotFoundError:
         logger.error(f"Config file not found: {config_path}")
         sys.exit(1)
-
-    errors = validate_config(config)
-    if errors:
-        for error in errors:
-            logger.error(f"Config error: {error}")
+    except ConfigError as e:
+        logger.error(f"Config validation failed:\n{e}")
         sys.exit(1)
 
-    deployments = get_deployments(config)
-    if not deployments:
-        logger.error("No deployments configured")
-        sys.exit(1)
+    logger.info(f"Loaded {len(config.deployments)} deployment(s) from config")
+    logger.info(f"Prometheus: {config.prometheus.url}")
 
-    logger.info(f"Loaded {len(deployments)} deployment(s) from config")
+    simulation = cli_simulation or config.simulation
 
-    runner = MultiDeploymentRunner(parallel=config.get("parallel", False))
-    for deploy in deployments:
-        runner.add_deployment(deploy)
+    # Create loops for each deployment
+    loops: list[OptimizationLoop] = []
+    for deploy in config.deployments:
+        loop = OptimizationLoop(
+            deployment_name=deploy.name,
+            namespace=deploy.namespace,
+            interval=deploy.interval,
+            cooldown=deploy.cooldown,
+            simulation=simulation,
+            prometheus_url=config.prometheus.url,
+            cpu_upper=deploy.cpu_upper,
+            cpu_lower=deploy.cpu_lower,
+            memory_upper=deploy.memory_upper,
+            memory_lower=deploy.memory_lower,
+            min_replicas=deploy.min_replicas,
+            max_replicas=deploy.max_replicas,
+        )
+        loops.append(loop)
+        logger.info(f"  {deploy.name}: thresholds={deploy.cpu_lower}-{deploy.cpu_upper}% CPU")
 
-    logger.info("Starting optimization loop...")
+    logger.info("Starting optimization loops...")
     try:
         while True:
-            runner.run_once()
-            interval = config.get("defaults", {}).get("interval", 30)
-            time.sleep(interval)
+            for loop in loops:
+                try:
+                    loop.run_once()
+                except Exception as e:
+                    logger.error(f"Error optimizing {loop.deployment_name}: {e}")
+
+            min_interval = min(d.interval for d in config.deployments)
+            time.sleep(min_interval)
     except KeyboardInterrupt:
         logger.info("Stopping...")
-        runner.stop()
+        for loop in loops:
+            loop.stop()
 
 
 def main():
