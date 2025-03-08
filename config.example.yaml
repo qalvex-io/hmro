@@ -1,0 +1,14 @@
+# HMRO Configuration Example
+# Copy this file to config.yaml and adjust for your environment
+
+defaults:
+  namespace: hmro
+  interval: 30
+
+deployments:
+  - name: api-server
+    namespace: production
+    interval: 15
+
+  - name: worker
+    # uses defaults for namespace and interval
