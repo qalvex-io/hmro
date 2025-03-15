@@ -70,6 +70,36 @@ class TestValidateConfig:
         errors = validate_config(config)
         assert any("cannot exceed" in e for e in errors)
 
+    def test_deployments_not_a_list(self):
+        config = {"deployments": {"name": "test"}}
+        errors = validate_config(config)
+        assert any("must be a list" in e for e in errors)
+
+    def test_deployment_not_a_dict(self):
+        config = {"deployments": ["just-a-string"]}
+        errors = validate_config(config)
+        assert any("must be a dictionary" in e for e in errors)
+
+    def test_zero_interval(self):
+        config = {"deployments": [{"name": "test", "interval": 0}]}
+        errors = validate_config(config)
+        assert any("positive integer" in e for e in errors)
+
+    def test_string_interval(self):
+        config = {"deployments": [{"name": "test", "interval": "30"}]}
+        errors = validate_config(config)
+        assert any("positive integer" in e for e in errors)
+
+    def test_boundary_thresholds_valid(self):
+        config = {"deployments": [{"name": "test", "cpu_upper": 100, "cpu_lower": 0}]}
+        errors = validate_config(config)
+        assert errors == []
+
+    def test_negative_threshold(self):
+        config = {"deployments": [{"name": "test", "cpu_lower": -10}]}
+        errors = validate_config(config)
+        assert any("must be 0-100" in e for e in errors)
+
 
 class TestParseConfig:
     def test_basic_deployment(self):
