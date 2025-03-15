@@ -82,9 +82,18 @@ class OptimizationLoop:
         self._state = LoopState()
 
         # Collect
-        self._state.cpu = self.collector.get_cpu_usage()
-        self._state.memory = self.collector.get_memory_usage()
+        cpu = self.collector.get_cpu_usage()
+        memory = self.collector.get_memory_usage()
         self._state.replicas = self.actuator.get_replicas(self.deployment_name) or 0
+
+        # Handle missing metrics gracefully
+        if cpu is None or memory is None:
+            logger.warning("Metrics unavailable, skipping optimization cycle")
+            self._state.decision = {"action": "no_action", "replicas": self._state.replicas}
+            return self._state.decision
+
+        self._state.cpu = cpu
+        self._state.memory = memory
 
         logger.info(
             f"Metrics: CPU={self._state.cpu:.1f}%, "
