@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMRO Demo Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-4">
+        <h1 class="mb-4">HMRO Demo Dashboard</h1>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">API Status</h5>
+                <span id="status" class="badge bg-secondary">Checking...</span>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Simulated Metrics</h5>
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <h2 class="text-primary" id="cpu">--</h2>
+                        <p class="text-muted">CPU %</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h2 class="text-primary" id="memory">--</h2>
+                        <p class="text-muted">Memory %</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h2 class="text-primary" id="requests">--</h2>
+                        <p class="text-muted">Requests</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Load Control</h5>
+                <p class="card-text">Simulate different load levels:</p>
+                <button class="btn btn-success load-btn" data-level="low" onclick="setLoad('low')">Low</button>
+                <button class="btn btn-warning load-btn active" data-level="medium" onclick="setLoad('medium')">Medium</button>
+                <button class="btn btn-danger load-btn" data-level="high" onclick="setLoad('high')">High</button>
+                <span id="load-indicator" class="ms-3 text-muted">Current: medium</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Links</h5>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="/metrics" target="_blank">Prometheus Metrics</a></li>
+                    <li><a href="http://localhost:9091" target="_blank">Prometheus UI</a></li>
+                    <li><a href="http://localhost:3000" target="_blank">Grafana Dashboard</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLoad = 'medium';
+        let requestCount = 0;
+
+        async function checkStatus() {
+            try {
+                const res = await fetch('/health');
+                document.getElementById('status').className = 'badge bg-success';
+                document.getElementById('status').textContent = 'Healthy';
+            } catch (e) {
+                document.getElementById('status').className = 'badge bg-danger';
+                document.getElementById('status').textContent = 'Unavailable';
+            }
+        }
+
+        async function setLoad(level) {
+            try {
+                const res = await fetch('/api/load/' + level);
+                const data = await res.json();
+                currentLoad = level;
+                updateLoadButtons();
+                updateMetricsDisplay();
+            } catch (e) {
+                console.error('Error setting load:', e);
+            }
+        }
+
+        function updateLoadButtons() {
+            document.querySelectorAll('.load-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.level === currentLoad) {
+                    btn.classList.add('active');
+                }
+            });
+            document.getElementById('load-indicator').textContent = 'Current: ' + currentLoad;
+        }
+
+        async function updateMetricsDisplay() {
+            try {
+                const res = await fetch('/api/data');
+                const data = await res.json();
+                requestCount++;
+
+                // Simulated values based on load
+                const cpuBase = {low: 25, medium: 50, high: 80}[currentLoad] || 50;
+                const memBase = {low: 35, medium: 50, high: 70}[currentLoad] || 50;
+
+                document.getElementById('cpu').textContent = (cpuBase + Math.random() * 10 - 5).toFixed(1);
+                document.getElementById('memory').textContent = (memBase + Math.random() * 5 - 2.5).toFixed(1);
+                document.getElementById('requests').textContent = requestCount;
+            } catch (e) {
+                console.error('Error fetching data:', e);
+            }
+        }
+
+        checkStatus();
+        setInterval(checkStatus, 5000);
+        setInterval(updateMetricsDisplay, 2000);
+        updateMetricsDisplay();
+    </script>
+</body>
+</html>

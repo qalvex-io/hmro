@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2025-03-30
+
+Local demo environment for testing and visualization.
+
+### Added
+
+- **Demo API**
+  - Flask service with Prometheus metrics endpoint
+  - Simulated CPU/memory metrics based on load level
+  - Configurable load levels via REST API
+
+- **Frontend**
+  - Bootstrap dashboard with live metrics display
+  - Load control buttons
+  - Links to monitoring tools
+
+- **Monitoring**
+  - Prometheus v3.0.1 with pre-configured scrape targets
+  - Grafana 11.5.2 with provisioned datasource and dashboard
+  - cAdvisor v0.52.0 for container metrics
+
+- **Load Generator**
+  - Python script with constant and spiky load patterns
+  - Configurable RPS and duration
+
+- **Infrastructure**
+  - docker-compose for single-command startup
+  - Makefile with up/down/logs/load targets
+
 ## [0.7.0] - 2025-03-08
 
 YAML configuration file support with per-deployment settings.
