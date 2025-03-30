@@ -3,8 +3,8 @@
 import random
 import time
 
-from flask import Flask, jsonify
-from prometheus_client import Counter, Gauge, Histogram, generate_latest
+from flask import Flask, Response, jsonify
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 
 app = Flask(__name__)
 
@@ -65,7 +65,7 @@ def metrics():
     # Update simulated metrics
     CPU_USAGE.set(min(95, 20 + _load_multiplier * 25 + random.uniform(-5, 5)))
     MEMORY_USAGE.set(min(90, 30 + _load_multiplier * 15 + random.uniform(-3, 3)))
-    return generate_latest()
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 
 if __name__ == "__main__":
