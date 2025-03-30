@@ -9,11 +9,16 @@ import time
 from optimizer.config_loader import ConfigError, load_and_parse
 from optimizer.loop import OptimizationLoop
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-)
 logger = logging.getLogger(__name__)
+
+
+def setup_logging(verbose: bool = False) -> None:
+    """Configure logging with appropriate level and format."""
+    level = logging.DEBUG if verbose else logging.INFO
+    logging.basicConfig(
+        level=level,
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    )
 
 
 def run_single(args):
@@ -87,7 +92,10 @@ def main():
     parser.add_argument("--namespace", default="default", help="Kubernetes namespace")
     parser.add_argument("--interval", type=int, default=30, help="Loop interval in seconds")
     parser.add_argument("--simulation", action="store_true", help="Run without actual scaling")
+    parser.add_argument("--verbose", "-v", action="store_true", help="Enable debug logging")
     args = parser.parse_args()
+
+    setup_logging(args.verbose)
 
     if args.config:
         run_from_config(args.config, args.simulation)
