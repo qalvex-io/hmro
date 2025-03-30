@@ -23,6 +23,7 @@ make down
 | API | http://localhost:5050 | Demo API with metrics |
 | Prometheus | http://localhost:9091 | Metrics storage |
 | Grafana | http://localhost:3000 | Dashboards (admin/admin) |
+| cAdvisor | http://localhost:8080 | Container metrics |
 
 ## Load Testing
 
