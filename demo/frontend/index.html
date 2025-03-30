@@ -41,9 +41,10 @@
             <div class="card-body">
                 <h5 class="card-title">Load Control</h5>
                 <p class="card-text">Simulate different load levels:</p>
-                <button class="btn btn-success" onclick="setLoad('low')">Low Load</button>
-                <button class="btn btn-warning" onclick="setLoad('medium')">Medium Load</button>
-                <button class="btn btn-danger" onclick="setLoad('high')">High Load</button>
+                <button class="btn btn-success load-btn" data-level="low" onclick="setLoad('low')">Low</button>
+                <button class="btn btn-warning load-btn active" data-level="medium" onclick="setLoad('medium')">Medium</button>
+                <button class="btn btn-danger load-btn" data-level="high" onclick="setLoad('high')">High</button>
+                <span id="load-indicator" class="ms-3 text-muted">Current: medium</span>
             </div>
         </div>
 
@@ -60,6 +61,9 @@
     </div>
 
     <script>
+        let currentLoad = 'medium';
+        let requestCount = 0;
+
         async function checkStatus() {
             try {
                 const res = await fetch('/health');
@@ -73,16 +77,48 @@
 
         async function setLoad(level) {
             try {
-                await fetch('/api/load/' + level);
-                alert('Load set to: ' + level);
+                const res = await fetch('/api/load/' + level);
+                const data = await res.json();
+                currentLoad = level;
+                updateLoadButtons();
+                updateMetricsDisplay();
             } catch (e) {
-                alert('Error setting load');
+                console.error('Error setting load:', e);
+            }
+        }
+
+        function updateLoadButtons() {
+            document.querySelectorAll('.load-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.level === currentLoad) {
+                    btn.classList.add('active');
+                }
+            });
+            document.getElementById('load-indicator').textContent = 'Current: ' + currentLoad;
+        }
+
+        async function updateMetricsDisplay() {
+            try {
+                const res = await fetch('/api/data');
+                const data = await res.json();
+                requestCount++;
+
+                // Simulated values based on load
+                const cpuBase = {low: 25, medium: 50, high: 80}[currentLoad] || 50;
+                const memBase = {low: 35, medium: 50, high: 70}[currentLoad] || 50;
+
+                document.getElementById('cpu').textContent = (cpuBase + Math.random() * 10 - 5).toFixed(1);
+                document.getElementById('memory').textContent = (memBase + Math.random() * 5 - 2.5).toFixed(1);
+                document.getElementById('requests').textContent = requestCount;
+            } catch (e) {
+                console.error('Error fetching data:', e);
             }
         }
 
         checkStatus();
         setInterval(checkStatus, 5000);
-        setInterval(() => fetch('/api/data').catch(() => {}), 1000);
+        setInterval(updateMetricsDisplay, 2000);
+        updateMetricsDisplay();
     </script>
 </body>
 </html>
