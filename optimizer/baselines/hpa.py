@@ -2,6 +2,7 @@
 
 import logging
 import math
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -19,11 +20,17 @@ class HPASimulator:
         min_replicas: int = 1,
         max_replicas: int = 10,
         tolerance: float = 0.1,
+        scale_up_cooldown: int = 30,
+        scale_down_cooldown: int = 300,
     ):
         self.target_cpu = target_cpu
         self.min_replicas = min_replicas
         self.max_replicas = max_replicas
         self.tolerance = tolerance
+        self.scale_up_cooldown = scale_up_cooldown
+        self.scale_down_cooldown = scale_down_cooldown
+        self._last_scale_up: float = 0
+        self._last_scale_down: float = 0
 
     def decide(self, cpu_usage: float, current_replicas: int) -> dict:
         """Calculate scaling decision based on CPU usage.
@@ -53,10 +60,30 @@ class HPASimulator:
         # Apply bounds
         desired = max(self.min_replicas, min(self.max_replicas, desired))
 
+        now = time.time()
+
         if desired > current_replicas:
+            # Check scale up cooldown
+            if now - self._last_scale_up < self.scale_up_cooldown:
+                return {
+                    "action": "no_action",
+                    "current_replicas": current_replicas,
+                    "desired_replicas": current_replicas,
+                    "reason": "Scale up cooldown active",
+                }
+            self._last_scale_up = now
             action = "scale_up"
             reason = f"CPU {cpu_usage:.1f}% > target {self.target_cpu}%"
         elif desired < current_replicas:
+            # Check scale down cooldown
+            if now - self._last_scale_down < self.scale_down_cooldown:
+                return {
+                    "action": "no_action",
+                    "current_replicas": current_replicas,
+                    "desired_replicas": current_replicas,
+                    "reason": "Scale down cooldown active",
+                }
+            self._last_scale_down = now
             action = "scale_down"
             reason = f"CPU {cpu_usage:.1f}% < target {self.target_cpu}%"
         else:
