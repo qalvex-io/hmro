@@ -1,0 +1,20 @@
+{
+  "experiment": "hpa_vs_hmro",
+  "start_time": "2025-04-06T15:23:47.706725",
+  "end_time": "2025-04-06T15:23:47.707388",
+  "duration_seconds": 0.000663,
+  "results": {
+    "hpa": {
+      "scale_ups": 44,
+      "scale_downs": 43,
+      "total_replicas": 1301,
+      "avg_replicas": 6.505
+    },
+    "hmro": {
+      "scale_ups": 9,
+      "scale_downs": 1,
+      "total_replicas": 1304,
+      "avg_replicas": 6.52
+    }
+  }
+}

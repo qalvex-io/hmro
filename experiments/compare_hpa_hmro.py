@@ -31,7 +31,7 @@ def run_comparison(load_pattern: list[float], duration_name: str = "test") -> di
     replicas = {"hpa": 2, "hmro": 2}
 
     for cpu in load_pattern:
-        memory = random.uniform(30, 60)
+        memory = random.uniform(15, 75)
 
         # HPA decision
         hpa_decision = hpa.decide(cpu, replicas["hpa"])
