@@ -3,10 +3,14 @@
 Usage:
     python -m experiments.benchmark
     python -m experiments.benchmark --scenarios spiky burst
+    python -m experiments.benchmark --output results/benchmark.json
 """
 
 import argparse
+import json
 import random
+from datetime import datetime
+from pathlib import Path
 
 from optimizer.algorithms import HybridOptimizer
 from optimizer.baselines import HPASimulator, ThresholdScaler
@@ -105,6 +109,18 @@ def print_results(results):
             print(f"{name:<12} {metrics['total_ops']:>8} {metrics['avg_replicas']:>14.2f}")
 
 
+def save_results(results, output_path):
+    """Save results to JSON file."""
+    data = {
+        "timestamp": datetime.now().isoformat(),
+        "results": results,
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w") as f:
+        json.dump(data, f, indent=2)
+    print(f"\nResults saved to: {output_path}")
+
+
 def main():
     """Run benchmark CLI."""
     parser = argparse.ArgumentParser(description="Benchmark optimizers")
@@ -114,11 +130,19 @@ def main():
         choices=list(SCENARIOS.keys()),
         help="Scenarios to run (default: all)",
     )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Save results to JSON file",
+    )
     args = parser.parse_args()
 
     print("Running benchmark suite...")
     results = run_benchmark(args.scenarios)
     print_results(results)
+
+    if args.output:
+        save_results(results, args.output)
 
 
 if __name__ == "__main__":

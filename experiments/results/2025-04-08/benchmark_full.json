@@ -1,0 +1,105 @@
+{
+  "timestamp": "2025-04-08T20:31:41.261832",
+  "results": {
+    "stable": {
+      "hpa": {
+        "scale_ups": 24,
+        "scale_downs": 24,
+        "total_ops": 48,
+        "avg_replicas": 8.0
+      },
+      "threshold": {
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "total_ops": 0,
+        "avg_replicas": 2.0
+      },
+      "hmro": {
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "total_ops": 0,
+        "avg_replicas": 2.0
+      }
+    },
+    "spiky": {
+      "hpa": {
+        "scale_ups": 43,
+        "scale_downs": 34,
+        "total_ops": 77,
+        "avg_replicas": 4.105
+      },
+      "threshold": {
+        "scale_ups": 7,
+        "scale_downs": 8,
+        "total_ops": 15,
+        "avg_replicas": 1.46
+      },
+      "hmro": {
+        "scale_ups": 3,
+        "scale_downs": 1,
+        "total_ops": 4,
+        "avg_replicas": 3.025
+      }
+    },
+    "daily": {
+      "hpa": {
+        "scale_ups": 6,
+        "scale_downs": 9,
+        "total_ops": 15,
+        "avg_replicas": 4.03
+      },
+      "threshold": {
+        "scale_ups": 9,
+        "scale_downs": 10,
+        "total_ops": 19,
+        "avg_replicas": 3.515
+      },
+      "hmro": {
+        "scale_ups": 0,
+        "scale_downs": 1,
+        "total_ops": 1,
+        "avg_replicas": 1.06
+      }
+    },
+    "burst": {
+      "hpa": {
+        "scale_ups": 3,
+        "scale_downs": 6,
+        "total_ops": 9,
+        "avg_replicas": 3.97
+      },
+      "threshold": {
+        "scale_ups": 8,
+        "scale_downs": 0,
+        "total_ops": 8,
+        "avg_replicas": 6.66
+      },
+      "hmro": {
+        "scale_ups": 8,
+        "scale_downs": 0,
+        "total_ops": 8,
+        "avg_replicas": 6.66
+      }
+    },
+    "ramp": {
+      "hpa": {
+        "scale_ups": 7,
+        "scale_downs": 1,
+        "total_ops": 8,
+        "avg_replicas": 4.875
+      },
+      "threshold": {
+        "scale_ups": 9,
+        "scale_downs": 1,
+        "total_ops": 10,
+        "avg_replicas": 2.735
+      },
+      "hmro": {
+        "scale_ups": 5,
+        "scale_downs": 1,
+        "total_ops": 6,
+        "avg_replicas": 1.185
+      }
+    }
+  }
+}
