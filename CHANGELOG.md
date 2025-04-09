@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2025-04-09
+
+Baseline comparison framework for benchmarking optimizers.
+
+### Added
+
+- **HPA Simulator**
+  - Kubernetes HPA algorithm implementation
+  - Tolerance band to prevent oscillation
+  - Separate cooldown periods for scale-up and scale-down
+
+- **Threshold Scaler**
+  - Simple threshold-based scaler without cooldowns
+  - Immediate response to threshold violations
+
+- **Comparison Metrics**
+  - SLO violation tracking
+  - Over/under provisioning scores
+  - Cost estimation based on replica-hours
+
+- **Load Scenarios**
+  - Burst load pattern (sudden spike)
+  - Ramp load pattern (gradual increase/decrease)
+
+- **Benchmark Suite**
+  - CLI for running comparisons across scenarios
+  - Support for selective scenario execution
+  - JSON output for result persistence
+
+- **Visualization**
+  - Bar charts for scaling operations
+  - Average replicas comparison
+
+### Known Issues
+
+- HMRO under-provisions on gradual patterns (daily, ramp)
+- ML component requires more samples to train effectively
+- Burst handling identical to simple threshold scaler
+
 ## [0.8.0] - 2025-03-30
 
 Local demo environment for testing and visualization.
