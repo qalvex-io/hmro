@@ -64,4 +64,6 @@ class ARIMAPredictor(BasePredictor):
 
     def forecast(self, steps: int = 1) -> np.ndarray:
         """Forecast specified number of steps ahead."""
+        if self._fitted is None:
+            return np.full(steps, 50.0)
         return np.array(self._fitted.forecast(steps=steps))
