@@ -45,6 +45,10 @@ class HybridOptimizer:
         # Update ML optimizer with current CPU
         self.ml.update(cpu_usage)
 
+        # Train ML if not trained and enough data
+        if not self.ml._is_trained:
+            self.ml.train()
+
         # Store current prediction for next iteration
         self._last_prediction = self.ml.predict_next()
 
