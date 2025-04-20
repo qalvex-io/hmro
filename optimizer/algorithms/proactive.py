@@ -28,15 +28,30 @@ class ProactiveOptimizer(BaseOptimizer):
         self.forecast_steps = forecast_steps
         self.min_history = min_history
         self._history: list[float] = []
+        self._trained = False
 
     def update(self, cpu_usage: float) -> None:
         """Add CPU measurement to history."""
         self._history.append(cpu_usage)
+        self._trained = False
+
+    def _train_predictor(self) -> bool:
+        """Train predictor on collected history."""
+        if len(self._history) < self.min_history:
+            return False
+        y = np.array(self._history)
+        X = np.zeros((len(y), 1))
+        self.predictor.fit(X, y)
+        self._trained = True
+        return True
 
     def decide(self, current_replicas: int) -> dict[str, Any]:
         """Make scaling decision based on forecast."""
         if len(self._history) < self.min_history:
             return self._no_action(current_replicas, "insufficient_data")
+
+        if not self._trained:
+            self._train_predictor()
 
         # Forecast future load
         forecast = self.predictor.forecast(steps=self.forecast_steps)
