@@ -1,0 +1,135 @@
+{
+  "timestamp": "2025-04-20T18:30:15",
+  "results": {
+    "stable": {
+      "hpa": {
+        "scale_ups": 23,
+        "scale_downs": 21,
+        "total_ops": 44,
+        "avg_replicas": 8.55
+      },
+      "threshold": {
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "total_ops": 0,
+        "avg_replicas": 2.0
+      },
+      "hmro": {
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "total_ops": 0,
+        "avg_replicas": 2.0
+      },
+      "proactive": {
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "total_ops": 0,
+        "avg_replicas": 2.0
+      }
+    },
+    "spiky": {
+      "hpa": {
+        "scale_ups": 45,
+        "scale_downs": 40,
+        "total_ops": 85,
+        "avg_replicas": 6.065
+      },
+      "threshold": {
+        "scale_ups": 14,
+        "scale_downs": 14,
+        "total_ops": 28,
+        "avg_replicas": 3.385
+      },
+      "hmro": {
+        "scale_ups": 8,
+        "scale_downs": 0,
+        "total_ops": 8,
+        "avg_replicas": 7.1
+      },
+      "proactive": {
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "total_ops": 0,
+        "avg_replicas": 2.0
+      }
+    },
+    "daily": {
+      "hpa": {
+        "scale_ups": 7,
+        "scale_downs": 10,
+        "total_ops": 17,
+        "avg_replicas": 4.07
+      },
+      "threshold": {
+        "scale_ups": 9,
+        "scale_downs": 10,
+        "total_ops": 19,
+        "avg_replicas": 3.375
+      },
+      "hmro": {
+        "scale_ups": 1,
+        "scale_downs": 2,
+        "total_ops": 3,
+        "avg_replicas": 1.015
+      },
+      "proactive": {
+        "scale_ups": 0,
+        "scale_downs": 1,
+        "total_ops": 1,
+        "avg_replicas": 1.07
+      }
+    },
+    "burst": {
+      "hpa": {
+        "scale_ups": 3,
+        "scale_downs": 7,
+        "total_ops": 10,
+        "avg_replicas": 3.72
+      },
+      "threshold": {
+        "scale_ups": 8,
+        "scale_downs": 0,
+        "total_ops": 8,
+        "avg_replicas": 6.66
+      },
+      "hmro": {
+        "scale_ups": 8,
+        "scale_downs": 0,
+        "total_ops": 8,
+        "avg_replicas": 6.66
+      },
+      "proactive": {
+        "scale_ups": 8,
+        "scale_downs": 0,
+        "total_ops": 8,
+        "avg_replicas": 6.62
+      }
+    },
+    "ramp": {
+      "hpa": {
+        "scale_ups": 9,
+        "scale_downs": 1,
+        "total_ops": 10,
+        "avg_replicas": 4.735
+      },
+      "threshold": {
+        "scale_ups": 9,
+        "scale_downs": 1,
+        "total_ops": 10,
+        "avg_replicas": 2.7
+      },
+      "hmro": {
+        "scale_ups": 3,
+        "scale_downs": 1,
+        "total_ops": 4,
+        "avg_replicas": 1.125
+      },
+      "proactive": {
+        "scale_ups": 4,
+        "scale_downs": 0,
+        "total_ops": 4,
+        "avg_replicas": 2.05
+      }
+    }
+  }
+}
