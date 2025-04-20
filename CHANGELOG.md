@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2025-04-20
+
+Predictive scaling with time series forecasting.
+
+### Added
+
+- **ARIMA Predictor**
+  - Time series forecasting using statsmodels ARIMA
+  - Configurable (p,d,q) parameters
+  - Multi-step ahead forecasting
+
+- **Prophet Integration**
+  - Optional Facebook Prophet support
+  - Graceful fallback if not installed
+
+- **Ensemble Predictor**
+  - Weighted combination of multiple predictors
+  - Dynamic predictor addition
+
+- **Workload Classifier**
+  - Pattern detection (stable, spiky, trending, cyclic)
+  - Variance and trend analysis
+
+- **Proactive Optimizer**
+  - Forecast-based scaling decisions
+  - Configurable forecast horizon
+
+### Fixed
+
+- **HybridOptimizer ML training**
+  - ML component was not being trained
+  - Now trains automatically when sufficient data collected
+  - Fixes under-provisioning on gradual patterns (see v0.9.0 Known Issues)
+
 ## [0.9.0] - 2025-04-09
 
 Baseline comparison framework for benchmarking optimizers.

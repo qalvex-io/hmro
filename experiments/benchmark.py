@@ -13,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 from optimizer.algorithms import HybridOptimizer
+from optimizer.algorithms.proactive import ProactiveOptimizer
 from optimizer.baselines import HPASimulator, ThresholdScaler
 
 from .scenarios import (
@@ -38,6 +39,7 @@ def create_optimizers():
         "hpa": HPASimulator(target_cpu=50.0, scale_up_cooldown=0, scale_down_cooldown=0),
         "threshold": ThresholdScaler(),
         "hmro": HybridOptimizer(),
+        "proactive": ProactiveOptimizer(),
     }
 
 
@@ -52,6 +54,15 @@ def run_single(optimizer_name, optimizer, load):
         if optimizer_name == "hmro":
             memory = random.uniform(15, 75)
             decision = optimizer.decide(cpu, memory, replicas)
+            if decision["action"] == "scale_up":
+                scale_ups += 1
+                replicas = min(10, replicas + 1)
+            elif decision["action"] == "scale_down":
+                scale_downs += 1
+                replicas = max(1, replicas - 1)
+        elif optimizer_name == "proactive":
+            optimizer.update(cpu)
+            decision = optimizer.decide(current_replicas=replicas)
             if decision["action"] == "scale_up":
                 scale_ups += 1
                 replicas = min(10, replicas + 1)
