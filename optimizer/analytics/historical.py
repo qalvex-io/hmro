@@ -85,3 +85,21 @@ class HistoricalAnalyzer:
     def size(self) -> int:
         """Number of stored points."""
         return len(self._data)
+
+    def get_hourly_pattern(self) -> dict[int, float]:
+        """Get average CPU by hour of day."""
+        hourly: dict[int, list[float]] = {h: [] for h in range(24)}
+
+        for point in self._data:
+            hourly[point.timestamp.hour].append(point.cpu)
+
+        return {h: float(np.mean(values)) if values else 0.0 for h, values in hourly.items()}
+
+    def get_daily_pattern(self) -> dict[int, float]:
+        """Get average CPU by day of week (0=Monday)."""
+        daily: dict[int, list[float]] = {d: [] for d in range(7)}
+
+        for point in self._data:
+            daily[point.timestamp.weekday()].append(point.cpu)
+
+        return {d: float(np.mean(values)) if values else 0.0 for d, values in daily.items()}
