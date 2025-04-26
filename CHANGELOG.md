@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2025-04-26
+
+Analytics and reporting module for metrics analysis.
+
+### Added
+
+- **Historical Analyzer**
+  - Period-based statistics (mean, std, min, max)
+  - Hourly and daily usage patterns
+  - Batch data ingestion
+
+- **Anomaly Detector**
+  - Spike and drop detection using std deviation
+  - Sustained high/low period detection
+  - Configurable thresholds
+
+- **Trend Analyzer**
+  - Linear regression-based trend detection
+  - Direction classification (increasing, decreasing, stable)
+  - Moving average calculation
+
+- **Report Generator**
+  - HTML reports with Bootstrap styling
+  - JSON export for programmatic access
+  - Human-readable date formatting
+
+### Fixed
+
+- Added missing ruff dependency to requirements
+
 ## [0.10.0] - 2025-04-20
 
 Predictive scaling with time series forecasting.
