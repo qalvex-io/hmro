@@ -12,6 +12,14 @@ from jinja2 import Environment, FileSystemLoader
 logger = logging.getLogger(__name__)
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+DATE_FORMAT = "%d %b %Y, %H:%M"
+
+
+def _format_datetime(dt: datetime | None) -> str:
+    """Format datetime for display."""
+    if dt is None:
+        return ""
+    return dt.strftime(DATE_FORMAT)
 
 
 @dataclass
@@ -46,9 +54,9 @@ class ReportGenerator:
     ) -> AnalyticsReport:
         """Generate report from analysis results."""
         return AnalyticsReport(
-            generated_at=datetime.now().isoformat(),
-            period_start=period_stats.start.isoformat() if period_stats else "",
-            period_end=period_stats.end.isoformat() if period_stats else "",
+            generated_at=_format_datetime(datetime.now()),
+            period_start=_format_datetime(period_stats.start) if period_stats else "",
+            period_end=_format_datetime(period_stats.end) if period_stats else "",
             total_points=period_stats.total_points if period_stats else 0,
             cpu_stats={
                 "mean": round(period_stats.cpu_mean, 2) if period_stats else 0,
