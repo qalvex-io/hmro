@@ -199,3 +199,11 @@ class TestReportGenerator:
         html = generator.to_html(report)
 
         assert "bootstrap" in html
+
+    def test_generate_with_no_data(self):
+        """Should handle None stats gracefully."""
+        generator = ReportGenerator()
+        report = generator.generate(None, [], None)
+
+        assert report.total_points == 0
+        assert report.trend == "unknown"
