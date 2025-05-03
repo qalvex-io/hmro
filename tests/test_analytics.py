@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta
 
+import pytest
+
 from optimizer.analytics import (
     AnomalyDetector,
     AnomalyType,
@@ -10,6 +12,7 @@ from optimizer.analytics import (
     TrendAnalyzer,
     TrendDirection,
 )
+from tests.factories import make_spike_series, make_time_series
 
 
 class TestHistoricalAnalyzer:
@@ -68,9 +71,9 @@ class TestAnomalyDetector:
     def test_detect_spike(self):
         """Should detect spike anomaly."""
         detector = AnomalyDetector(std_threshold=2.0)
-        values = [50.0] * 10 + [100.0]
+        values = make_spike_series(length=11, base=50.0, spike_value=100.0, spike_position=-1)
 
-        anomalies = detector.detect(values)
+        anomalies = detector.detect(values.tolist())
         spikes = [a for a in anomalies if a.type == AnomalyType.SPIKE]
 
         assert len(spikes) >= 1
@@ -79,9 +82,9 @@ class TestAnomalyDetector:
     def test_detect_drop(self):
         """Should detect drop anomaly."""
         detector = AnomalyDetector(std_threshold=2.0)
-        values = [50.0] * 10 + [10.0]
+        values = make_spike_series(length=11, base=50.0, spike_value=10.0, spike_position=-1)
 
-        anomalies = detector.detect(values)
+        anomalies = detector.detect(values.tolist())
         drops = [a for a in anomalies if a.type == AnomalyType.DROP]
 
         assert len(drops) >= 1
@@ -89,9 +92,9 @@ class TestAnomalyDetector:
     def test_no_anomaly_stable_data(self):
         """Should not detect anomalies in stable data."""
         detector = AnomalyDetector()
-        values = [50.0] * 20
+        values = make_time_series(length=20, base=50.0)
 
-        anomalies = detector.detect(values)
+        anomalies = detector.detect(values.tolist())
         assert len(anomalies) == 0
 
     def test_insufficient_data(self):
@@ -103,36 +106,28 @@ class TestAnomalyDetector:
 class TestTrendAnalyzer:
     """Test trend analysis."""
 
-    def test_increasing_trend(self):
-        """Should detect increasing trend."""
+    @pytest.mark.parametrize(
+        ("values", "expected_direction"),
+        [
+            ([10.0, 20.0, 30.0, 40.0, 50.0], TrendDirection.INCREASING),
+            ([50.0, 40.0, 30.0, 20.0, 10.0], TrendDirection.DECREASING),
+            ([50.0, 50.1, 49.9, 50.0, 50.2], TrendDirection.STABLE),
+        ],
+        ids=["increasing", "decreasing", "stable"],
+    )
+    def test_trend_direction(self, values, expected_direction):
+        """Should detect correct trend direction."""
         analyzer = TrendAnalyzer(stability_threshold=0.5)
-        values = [10.0, 20.0, 30.0, 40.0, 50.0]
-
         result = analyzer.analyze(values)
 
         assert result is not None
-        assert result.direction == TrendDirection.INCREASING
+        assert result.direction == expected_direction
+
+    def test_increasing_trend_has_positive_slope(self):
+        """Increasing trend should have positive slope."""
+        analyzer = TrendAnalyzer(stability_threshold=0.5)
+        result = analyzer.analyze([10.0, 20.0, 30.0, 40.0, 50.0])
         assert result.slope > 0
-
-    def test_decreasing_trend(self):
-        """Should detect decreasing trend."""
-        analyzer = TrendAnalyzer(stability_threshold=0.5)
-        values = [50.0, 40.0, 30.0, 20.0, 10.0]
-
-        result = analyzer.analyze(values)
-
-        assert result is not None
-        assert result.direction == TrendDirection.DECREASING
-
-    def test_stable_trend(self):
-        """Should detect stable trend."""
-        analyzer = TrendAnalyzer(stability_threshold=0.5)
-        values = [50.0, 50.1, 49.9, 50.0, 50.2]
-
-        result = analyzer.analyze(values)
-
-        assert result is not None
-        assert result.direction == TrendDirection.STABLE
 
     def test_insufficient_data(self):
         """Should return None for < 3 values."""

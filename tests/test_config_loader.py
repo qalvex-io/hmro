@@ -50,55 +50,43 @@ class TestValidateConfig:
         errors = validate_config(config)
         assert errors == []
 
-    def test_missing_name(self):
-        config = {"deployments": [{"namespace": "test"}]}
-        errors = validate_config(config)
-        assert any("missing required 'name'" in e for e in errors)
-
-    def test_invalid_interval(self):
-        config = {"deployments": [{"name": "test", "interval": -1}]}
-        errors = validate_config(config)
-        assert any("positive integer" in e for e in errors)
-
-    def test_invalid_threshold(self):
-        config = {"deployments": [{"name": "test", "cpu_upper": 150}]}
-        errors = validate_config(config)
-        assert any("must be 0-100" in e for e in errors)
-
-    def test_invalid_replica_range(self):
-        config = {"deployments": [{"name": "test", "min_replicas": 10, "max_replicas": 5}]}
-        errors = validate_config(config)
-        assert any("cannot exceed" in e for e in errors)
-
-    def test_deployments_not_a_list(self):
-        config = {"deployments": {"name": "test"}}
-        errors = validate_config(config)
-        assert any("must be a list" in e for e in errors)
-
-    def test_deployment_not_a_dict(self):
-        config = {"deployments": ["just-a-string"]}
-        errors = validate_config(config)
-        assert any("must be a dictionary" in e for e in errors)
-
-    def test_zero_interval(self):
-        config = {"deployments": [{"name": "test", "interval": 0}]}
-        errors = validate_config(config)
-        assert any("positive integer" in e for e in errors)
-
-    def test_string_interval(self):
-        config = {"deployments": [{"name": "test", "interval": "30"}]}
-        errors = validate_config(config)
-        assert any("positive integer" in e for e in errors)
-
     def test_boundary_thresholds_valid(self):
         config = {"deployments": [{"name": "test", "cpu_upper": 100, "cpu_lower": 0}]}
         errors = validate_config(config)
         assert errors == []
 
-    def test_negative_threshold(self):
-        config = {"deployments": [{"name": "test", "cpu_lower": -10}]}
+    @pytest.mark.parametrize(
+        "config,expected_error",
+        [
+            ({"deployments": [{"namespace": "test"}]}, "missing required 'name'"),
+            ({"deployments": [{"name": "test", "interval": -1}]}, "positive integer"),
+            ({"deployments": [{"name": "test", "interval": 0}]}, "positive integer"),
+            ({"deployments": [{"name": "test", "interval": "30"}]}, "positive integer"),
+            ({"deployments": [{"name": "test", "cpu_upper": 150}]}, "must be 0-100"),
+            ({"deployments": [{"name": "test", "cpu_lower": -10}]}, "must be 0-100"),
+            (
+                {"deployments": [{"name": "test", "min_replicas": 10, "max_replicas": 5}]},
+                "cannot exceed",
+            ),
+            ({"deployments": {"name": "test"}}, "must be a list"),
+            ({"deployments": ["just-a-string"]}, "must be a dictionary"),
+        ],
+        ids=[
+            "missing_name",
+            "negative_interval",
+            "zero_interval",
+            "string_interval",
+            "threshold_over_100",
+            "negative_threshold",
+            "invalid_replica_range",
+            "deployments_not_list",
+            "deployment_not_dict",
+        ],
+    )
+    def test_invalid_config(self, config, expected_error):
+        """Should reject invalid configurations."""
         errors = validate_config(config)
-        assert any("must be 0-100" in e for e in errors)
+        assert any(expected_error in e for e in errors)
 
 
 class TestParseConfig:
