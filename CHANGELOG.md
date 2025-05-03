@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.5] - 2025-05-03
+
+Test infrastructure improvements.
+
+### Changed
+
+- Reorganized tests into subpackages (optimizers/, predictors/, baselines/)
+- Added shared test helpers and factories
+- Replaced repetitive mocking with pytest fixtures
+- Combined similar tests with parametrization
+- Added `@pytest.mark.slow` marker for long-running tests
+
 ## [0.11.0] - 2025-04-26
 
 Analytics and reporting module for metrics analysis.

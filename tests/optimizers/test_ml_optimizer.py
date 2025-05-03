@@ -7,6 +7,7 @@ from optimizer.config import (
     DEFAULT_WINDOW_SIZE,
     MIN_TRAINING_SAMPLES,
 )
+from tests.helpers import assert_no_action
 
 
 class TestMLOptimizer:
@@ -37,7 +38,7 @@ class TestMLOptimizer:
     def test_decide_before_training(self):
         optimizer = MLOptimizer()
         result = optimizer.decide(current_replicas=2)
-        assert result["action"] == "no_action"
+        assert_no_action(result)
 
     def test_decide_after_training(self):
         optimizer = MLOptimizer(window_size=5, cpu_upper=80.0)

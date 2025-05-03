@@ -24,8 +24,7 @@ class TestExperimentUtils:
             results = {"test": 123}
 
             output_dir = save_experiment_results(
-                "test_exp", results, start, end,
-                base_dir=Path(tmpdir)
+                "test_exp", results, start, end, base_dir=Path(tmpdir)
             )
 
             loaded = load_experiment_results(output_dir)

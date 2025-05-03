@@ -1,8 +1,7 @@
 """Tests for online predictors."""
 
-import numpy as np
-
 from optimizer.predictors import HybridPredictor, RiverPredictor, RunningMeanPredictor
+from tests.conftest import MockStaticPredictor
 
 
 class TestRunningMeanPredictor:
@@ -51,16 +50,9 @@ class TestRiverPredictor:
         assert params["count"] == 1
 
 
-class MockPredictor:
-    """Mock static predictor for testing."""
-
-    def predict(self, X: np.ndarray) -> np.ndarray:
-        return np.full(len(X), 50.0)
-
-
 class TestHybridPredictor:
     def test_uses_base_predictor(self):
-        base = MockPredictor()
+        base = MockStaticPredictor()
         hybrid = HybridPredictor(base, correction_alpha=0.3)
 
         features = {f"t_{i}": 50.0 for i in range(5)}
@@ -68,7 +60,7 @@ class TestHybridPredictor:
         assert result == 50.0
 
     def test_learns_correction(self):
-        base = MockPredictor()
+        base = MockStaticPredictor()
         hybrid = HybridPredictor(base, correction_alpha=1.0)
 
         features = {f"t_{i}": 50.0 for i in range(5)}
@@ -78,7 +70,7 @@ class TestHybridPredictor:
         assert result == 60.0  # 50 + 10 correction
 
     def test_params(self):
-        base = MockPredictor()
+        base = MockStaticPredictor()
         hybrid = HybridPredictor(base, correction_alpha=0.5)
         hybrid.learn_one({f"t_{i}": 50.0 for i in range(5)}, 70.0)
 
