@@ -2,22 +2,8 @@
 
 import numpy as np
 
-from optimizer.predictors.base import BasePredictor
 from optimizer.predictors.ensemble import EnsemblePredictor
-
-
-class MockPredictor(BasePredictor):
-    """Simple mock predictor for testing."""
-
-    def __init__(self, value: float = 50.0):
-        self.value = value
-        self.fitted = False
-
-    def fit(self, X: np.ndarray, y: np.ndarray) -> None:
-        self.fitted = True
-
-    def predict(self, X: np.ndarray) -> np.ndarray:
-        return np.full(len(X), self.value)
+from tests.conftest import MockPredictor
 
 
 class TestEnsemblePredictor:

@@ -1,3 +1,6 @@
+"""Tests for rule-based optimizer."""
+
+from tests.helpers import assert_no_action, assert_scale_down, assert_scale_up
 
 
 class TestRuleBasedOptimizer:
@@ -15,30 +18,25 @@ class TestRuleBasedOptimizer:
         result = optimizer.decide(
             cpu_usage=sample_metrics["cpu_high"],
             memory_usage=sample_metrics["memory_normal"],
-            current_replicas=2
+            current_replicas=2,
         )
-        assert result["action"] == "scale_up"
-        assert result["replicas"] == 3
-        assert result["reason"] == "high_cpu"
+        assert_scale_up(result, 3, "high_cpu")
 
     def test_scale_up_high_memory(self, optimizer, sample_metrics):
         result = optimizer.decide(
             cpu_usage=sample_metrics["cpu_normal"],
             memory_usage=sample_metrics["memory_high"],
-            current_replicas=2
+            current_replicas=2,
         )
-        assert result["action"] == "scale_up"
-        assert result["replicas"] == 3
-        assert result["reason"] == "high_memory"
+        assert_scale_up(result, 3, "high_memory")
 
     def test_scale_down_low_load(self, optimizer, sample_metrics):
         result = optimizer.decide(
             cpu_usage=sample_metrics["cpu_low"],
             memory_usage=sample_metrics["memory_low"],
-            current_replicas=3
+            current_replicas=3,
         )
-        assert result["action"] == "scale_down"
-        assert result["replicas"] == 2
+        assert_scale_down(result, 2)
 
     def test_no_scale_below_min(self, optimizer):
         result = optimizer.decide(cpu_usage=10, memory_usage=15, current_replicas=1)
@@ -49,32 +47,27 @@ class TestRuleBasedOptimizer:
         result = optimizer.decide(
             cpu_usage=sample_metrics["cpu_normal"],
             memory_usage=sample_metrics["memory_normal"],
-            current_replicas=2
+            current_replicas=2,
         )
-        assert result["action"] == "no_action"
+        assert_no_action(result)
         assert result["replicas"] == 2
 
     def test_no_action_cpu_none(self, optimizer):
         result = optimizer.decide(cpu_usage=None, memory_usage=50, current_replicas=2)
-        assert result["action"] == "no_action"
+        assert_no_action(result)
 
     def test_max_replicas_limit(self, optimizer_custom):
         result = optimizer_custom.decide(cpu_usage=90, memory_usage=50, current_replicas=8)
-        assert result["action"] == "no_action"
-        assert result["reason"] == "at_max"
+        assert_no_action(result, "at_max")
 
     def test_zero_replicas_scales_to_min(self, optimizer):
         result = optimizer.decide(cpu_usage=50, memory_usage=50, current_replicas=0)
-        assert result["action"] == "scale_up"
-        assert result["replicas"] == 1
-        assert result["reason"] == "below_minimum"
+        assert_scale_up(result, 1, "below_minimum")
 
     def test_below_min_replicas_scales_up(self, optimizer_custom):
         # optimizer_custom has min_replicas=2
         result = optimizer_custom.decide(cpu_usage=50, memory_usage=50, current_replicas=1)
-        assert result["action"] == "scale_up"
-        assert result["replicas"] == 2
-        assert result["reason"] == "below_minimum"
+        assert_scale_up(result, 2, "below_minimum")
 
     def test_decision_history_recorded(self, optimizer):
         optimizer.decide(cpu_usage=50, memory_usage=40, current_replicas=2)

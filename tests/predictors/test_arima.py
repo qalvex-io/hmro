@@ -1,8 +1,10 @@
 """Tests for ARIMA predictor."""
 
 import numpy as np
+import pytest
 
 from optimizer.predictors.arima import ARIMAPredictor
+from tests.factories import make_time_series
 
 
 class TestARIMAPredictor:
@@ -34,10 +36,11 @@ class TestARIMAPredictor:
         assert len(result) == 1
         assert result[0] == 50.0
 
+    @pytest.mark.slow
     def test_fit_and_predict(self):
         """Should fit and predict on time series."""
         predictor = ARIMAPredictor(order=(1, 1, 0))
-        y = np.array([10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32])
+        y = make_time_series(length=12, base=10.0, trend=2.0)
         X = np.zeros((len(y), 1))  # X not used by ARIMA
         predictor.fit(X, y)
 
@@ -46,10 +49,11 @@ class TestARIMAPredictor:
         # Should predict something close to the trend
         assert 25 < result[0] < 40
 
+    @pytest.mark.slow
     def test_forecast(self):
         """Should forecast multiple steps."""
         predictor = ARIMAPredictor(order=(1, 1, 0))
-        y = np.linspace(10, 50, 20)
+        y = make_time_series(length=20, base=10.0, trend=2.0)
         predictor.fit(np.zeros((len(y), 1)), y)
 
         result = predictor.forecast(steps=3)
