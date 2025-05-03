@@ -1,6 +1,7 @@
 """Tests for HybridOptimizer."""
 
 from optimizer.algorithms import HybridOptimizer
+from tests.helpers import assert_no_action, assert_scale_up
 
 
 class TestHybridOptimizer:
@@ -21,13 +22,12 @@ class TestHybridOptimizer:
     def test_uses_rule_based_for_high_cpu(self):
         optimizer = HybridOptimizer()
         result = optimizer.decide(cpu_usage=90, memory_usage=50, current_replicas=2)
-        assert result["action"] == "scale_up"
-        assert result["replicas"] == 3
+        assert_scale_up(result, 3)
 
     def test_no_action_normal_load(self):
         optimizer = HybridOptimizer()
         result = optimizer.decide(cpu_usage=50, memory_usage=50, current_replicas=2)
-        assert result["action"] == "no_action"
+        assert_no_action(result)
 
     def test_adaptive_mode_init(self):
         optimizer = HybridOptimizer(adaptive=True)

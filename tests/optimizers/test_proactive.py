@@ -1,6 +1,7 @@
 """Tests for proactive optimizer."""
 
 from optimizer.algorithms.proactive import ProactiveOptimizer
+from tests.helpers import assert_no_action
 
 
 class TestProactiveOptimizer:
@@ -24,8 +25,7 @@ class TestProactiveOptimizer:
         for _ in range(5):
             opt.update(50.0)
         result = opt.decide(current_replicas=2)
-        assert result["action"] == "no_action"
-        assert result["reason"] == "insufficient_data"
+        assert_no_action(result, "insufficient_data")
 
     def test_decide_scale_up_on_high_load(self):
         """Should scale up when forecast predicts high load."""
