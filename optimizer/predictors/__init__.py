@@ -10,14 +10,14 @@ from .online import HybridPredictor, OnlinePredictor, RiverPredictor, RunningMea
 from .random_forest import RandomForestPredictor
 
 __all__ = [
+    "PYTORCH_AVAILABLE",
     "ARIMAPredictor",
     "BasePredictor",
     "EnsemblePredictor",
     "HybridPredictor",
-    "LinearPredictor",
     "LSTMPredictor",
+    "LinearPredictor",
     "OnlinePredictor",
-    "PYTORCH_AVAILABLE",
     "RandomForestPredictor",
     "RiverPredictor",
     "RunningMeanPredictor",

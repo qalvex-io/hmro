@@ -105,9 +105,7 @@ class RiverPredictor(OnlinePredictor):
         from river import linear_model, optim
 
         self.learning_rate = learning_rate
-        self._model = linear_model.LinearRegression(
-            optimizer=optim.SGD(learning_rate)
-        )
+        self._model = linear_model.LinearRegression(optimizer=optim.SGD(learning_rate))
         self._count = 0
 
     def learn_one(self, x: dict[str, float], y: float) -> None:
@@ -157,6 +155,7 @@ class HybridPredictor(OnlinePredictor):
         """Learn from prediction error."""
         # Get base prediction
         import numpy as np
+
         features = np.array([[x.get(f"t_{i}", 0.0) for i in range(5)]])
         base_pred = self._base.predict(features)[0]
 
@@ -169,6 +168,7 @@ class HybridPredictor(OnlinePredictor):
     def predict_one(self, x: dict[str, float]) -> float:
         """Predict using base + correction."""
         import numpy as np
+
         features = np.array([[x.get(f"t_{i}", 0.0) for i in range(5)]])
         base_pred = self._base.predict(features)[0]
 
