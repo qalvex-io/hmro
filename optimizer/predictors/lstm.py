@@ -49,6 +49,7 @@ class LSTMPredictor(BasePredictor):
         self._model = None
         self._min_val = 0.0
         self._max_val = 100.0
+        self._last_sequence = None
 
     def _normalize(self, data: np.ndarray) -> np.ndarray:
         """Scale to 0-1 range."""
@@ -107,6 +108,8 @@ class LSTMPredictor(BasePredictor):
                     break
 
         self._model.eval()
+        # Save last sequence for forecast
+        self._last_sequence = X_norm[-1] if len(X.shape) > 1 else X_norm
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         """Predict values."""
@@ -118,3 +121,22 @@ class LSTMPredictor(BasePredictor):
         with torch.no_grad():
             pred = self._model(X_t).numpy().flatten()
         return self._denormalize(pred)
+
+    def forecast(self, steps: int = 1) -> np.ndarray:
+        """Forecast multiple steps ahead using autoregression."""
+        if self._model is None or self._last_sequence is None:
+            return np.full(steps, 50.0)
+
+        predictions = []
+        seq = self._last_sequence.copy()
+
+        with torch.no_grad():
+            for _ in range(steps):
+                x = torch.FloatTensor(seq).unsqueeze(0).unsqueeze(-1)
+                pred = self._model(x).item()
+                predictions.append(pred)
+                # Shift and append prediction
+                seq = np.roll(seq, -1)
+                seq[-1] = pred
+
+        return self._denormalize(np.array(predictions))

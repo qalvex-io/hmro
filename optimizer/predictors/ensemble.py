@@ -1,5 +1,7 @@
 """Ensemble predictor combining multiple models."""
 
+from __future__ import annotations
+
 import logging
 
 import numpy as np
@@ -58,3 +60,21 @@ class EnsemblePredictor(BasePredictor):
         weights = weights / weights.sum()
 
         return np.average(pred_array, axis=0, weights=weights)
+
+    @classmethod
+    def create_default(cls) -> EnsemblePredictor:
+        """Create ensemble with default predictors."""
+        from .arima import ARIMAPredictor
+        from .linear import LinearPredictor
+        from .lstm import PYTORCH_AVAILABLE, LSTMPredictor
+        from .random_forest import RandomForestPredictor
+
+        ensemble = cls()
+        ensemble.add_predictor(LinearPredictor(), weight=1.0)
+        ensemble.add_predictor(RandomForestPredictor(), weight=1.5)
+        ensemble.add_predictor(ARIMAPredictor(), weight=1.5)
+
+        if PYTORCH_AVAILABLE:
+            ensemble.add_predictor(LSTMPredictor(), weight=2.0)
+
+        return ensemble
