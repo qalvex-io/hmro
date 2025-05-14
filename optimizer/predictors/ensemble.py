@@ -75,6 +75,6 @@ class EnsemblePredictor(BasePredictor):
         ensemble.add_predictor(ARIMAPredictor(), weight=1.5)
 
         if PYTORCH_AVAILABLE:
-            ensemble.add_predictor(LSTMPredictor(), weight=2.0)
+            ensemble.add_predictor(LSTMPredictor(), weight=1.0)
 
         return ensemble
