@@ -12,15 +12,9 @@ class RandomForestPredictor(BasePredictor):
     """RandomForest for non-linear patterns."""
 
     def __init__(
-        self,
-        n_estimators=DEFAULT_N_ESTIMATORS,
-        random_state=DEFAULT_RANDOM_STATE,
-        use_cache=True
+        self, n_estimators=DEFAULT_N_ESTIMATORS, random_state=DEFAULT_RANDOM_STATE, use_cache=True
     ):
-        self.model = RandomForestRegressor(
-            n_estimators=n_estimators,
-            random_state=random_state
-        )
+        self.model = RandomForestRegressor(n_estimators=n_estimators, random_state=random_state)
         self.use_cache = use_cache
         self._cache = {}
 

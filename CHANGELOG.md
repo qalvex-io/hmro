@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2025-05-17
+
+Neural network predictor for time series forecasting.
+
+### Added
+
+- **LSTM Predictor**
+  - PyTorch-based LSTM for time series prediction
+  - Data normalization and early stopping
+  - Multi-step forecast method for proactive scaling
+  - Integration with EnsemblePredictor
+
+- **Predictor Benchmark**
+  - Comparison script for all predictors (Linear, RF, ARIMA, LSTM)
+  - Tests on stable, spiky, and daily patterns
+  - JSON results export
+
+### Changed
+
+- EnsemblePredictor.create_default() now includes LSTM when PyTorch available
+- Added torch 2.7.0 dependency
+
+### Notes
+
+Benchmark results show LSTM performs best with large datasets and complex patterns.
+On small datasets (200 points), simpler models like Linear often win.
+In ensemble mode, LSTM contributes to prediction diversity.
+
 ## [0.11.5] - 2025-05-03
 
 Test infrastructure improvements.

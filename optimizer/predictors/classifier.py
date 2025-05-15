@@ -28,14 +28,14 @@ class WorkloadClassifier:
         """Add a sample to history."""
         self._history.append(value)
         if len(self._history) > self.window_size * 2:
-            self._history = self._history[-self.window_size * 2:]
+            self._history = self._history[-self.window_size * 2 :]
 
     def classify(self) -> WorkloadType:
         """Classify current workload pattern."""
         if len(self._history) < self.window_size:
             return WorkloadType.STABLE
 
-        recent = np.array(self._history[-self.window_size:])
+        recent = np.array(self._history[-self.window_size :])
         std = np.std(recent)
         mean = np.mean(recent)
 
@@ -45,8 +45,8 @@ class WorkloadClassifier:
             return WorkloadType.SPIKY
 
         # Check for trend
-        first_half = np.mean(recent[:len(recent)//2])
-        second_half = np.mean(recent[len(recent)//2:])
+        first_half = np.mean(recent[: len(recent) // 2])
+        second_half = np.mean(recent[len(recent) // 2 :])
         if abs(second_half - first_half) > std:
             return WorkloadType.TRENDING
 
@@ -57,7 +57,7 @@ class WorkloadClassifier:
         if not self._history:
             return {"mean": 0, "std": 0, "samples": 0}
 
-        recent = np.array(self._history[-self.window_size:])
+        recent = np.array(self._history[-self.window_size :])
         return {
             "mean": float(np.mean(recent)),
             "std": float(np.std(recent)),

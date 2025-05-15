@@ -40,10 +40,12 @@ class ProphetPredictor(BasePredictor):
             logger.warning("Not enough data for Prophet")
             return
 
-        df = pd.DataFrame({
-            "ds": pd.date_range(start="2025-01-01", periods=len(y), freq="h"),
-            "y": y,
-        })
+        df = pd.DataFrame(
+            {
+                "ds": pd.date_range(start="2025-01-01", periods=len(y), freq="h"),
+                "y": y,
+            }
+        )
 
         try:
             self._model = Prophet(
@@ -70,13 +72,15 @@ class ProphetPredictor(BasePredictor):
         if self._model is None:
             return np.full(steps, 50.0)
 
-        future = pd.DataFrame({
-            "ds": pd.date_range(
-                start=self._last_ds + pd.Timedelta(hours=1),
-                periods=steps,
-                freq="h",
-            )
-        })
+        future = pd.DataFrame(
+            {
+                "ds": pd.date_range(
+                    start=self._last_ds + pd.Timedelta(hours=1),
+                    periods=steps,
+                    freq="h",
+                )
+            }
+        )
 
         forecast_df = self._model.predict(future)
         return np.array(forecast_df["yhat"].values)
