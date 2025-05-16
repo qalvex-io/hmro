@@ -11,7 +11,7 @@ Decided to grab some public cloud traces and see what happens.
 Using **Alibaba Cluster Trace - Microservices v2022**:
 https://github.com/alibaba/clusterdata/tree/master/cluster-trace-microservices-v2022
 
-This is actual production data from Alibaba's cluster. 13 days, around 40k nodes. The full dataset is about 2TB which is way too much, so I only downloaded the first 12 hours (one file, ~1.7GB uncompressed).
+This is actual production data from Alibaba's cluster. 13 days, around 40k nodes. The full dataset is about 2TB which is way too much, so I downloaded first 36 hours (3 files, ~4.8GB uncompressed).
 
 ### NodeMetrics Structure
 
@@ -38,52 +38,70 @@ From ~40k nodes picked 3 with different behavior patterns:
 | NODE_45098 | Variable | 30-68% | Clear dynamics, interesting swings |
 | NODE_36420 | Spiky | 34-57% | Lots of noise, rapid changes |
 
-Each node has ~720 data points (12 hours at 1-minute intervals). Extracted with grep into separate CSVs, see `data/samples/alibaba_v2022/`.
+Extracted with grep into separate CSVs, see `data/samples/alibaba_v2022/`.
 
 Raw data goes to `data/raw/` (gitignored), samples go to `data/samples/` (committed).
 
-Train/test split: 70/30 (about 500 train, 214 test points).
+Two sample sizes tested:
+- **12h samples**: ~720 points per node (train: 500, test: 214)
+- **36h samples**: ~2000 points per node (train: 1380, test: 592)
 
 Run: `python -m experiments.test_on_real_data`
 
 ## Results
 
-### Detailed MAE by Node
+### 12h Samples (~720 points)
 
 | Predictor | 4530 (stable) | 45098 (variable) | 36420 (spiky) |
 |-----------|---------------|------------------|---------------|
-| Linear | **1.96** | 3.51 | **2.47** |
+| Linear | **1.96** | 3.51 | 2.47 |
 | RandomForest | 2.24 | 4.28 | 2.53 |
 | ARIMA | 2.43 | **3.39** | 2.58 |
-| LSTM | 2.53 | 3.39 | 5.55 |
+| LSTM | 2.63 | 6.97 | **2.09** |
 
-Best result per column in bold.
+### 36h Samples (~2000 points)
+
+| Predictor | 4530 (stable) | 45098 (variable) | 36420 (spiky) |
+|-----------|---------------|------------------|---------------|
+| Linear | 1.48 | 6.39 | **2.45** |
+| RandomForest | **1.44** | **6.32** | 2.66 |
+| ARIMA | 2.16 | 8.89 | 6.88 |
+| LSTM | 2.40 | 27.19 | 13.82 |
 
 ### Observations
 
-**Stable node (4530):** Linear wins easily. When data barely moves, a simple model is all you need. LSTM actually did okay here - only 0.5 MAE behind Linear.
+**12h data:**
+- Linear wins on stable pattern - simple model for simple data
+- ARIMA wins on variable pattern - good at catching dynamics
+- LSTM wins on spiky! MAE 2.09 vs Linear's 2.47. Didn't expect that
 
-**Variable node (45098):** This is where it gets interesting. ARIMA pulled ahead of Linear by 0.12 MAE. LSTM matched ARIMA on this run, but I noticed it's inconsistent - ran it 3 times and got 3.39, 3.39, then 16.37. The random weight initialization really affects results on small datasets.
+**36h data:**
+- RandomForest takes the lead on stable and variable patterns
+- Linear still best on spiky
+- LSTM completely failed - 27.19 on variable, 13.82 on spiky
+- NODE_45098 changed behavior in later hours (MAE jumped from 3.39 to 6.32 for everyone)
 
-**Spiky node (36420):** Linear wins again despite the noise. LSTM completely failed here with 5.55 MAE - more than double the winner. Neural nets don't like noise + small data.
+### Summary
 
-### Win Count
-
-| Predictor | Wins | 2nd Place | Notes |
-|-----------|------|-----------|-------|
-| Linear | 2 | 1 | The reliable choice |
-| ARIMA | 1 | 0 | Good for dynamic patterns |
-| RandomForest | 0 | 2 | Never best, never worst |
-| LSTM | 0 | 1 | Tied once, failed once |
+| Predictor | 12h Wins | 36h Wins | Notes |
+|-----------|----------|----------|-------|
+| Linear | 1 | 1 | Reliable baseline |
+| RandomForest | 0 | 2 | Gets better with more data |
+| ARIMA | 1 | 0 | Good for short-term dynamics |
+| LSTM | 1 | 0 | Unpredictable - best or worst |
 
 ## What I Learned
 
-Linear is surprisingly effective at ~700 data points. I expected ARIMA or LSTM to do better on real production data, but the dataset is just too small for complex models to shine.
+**No universal winner.** Each predictor has its niche:
+- Linear - reliable baseline, wins when data is stable or noisy
+- RandomForest - improves with more data, good all-rounder
+- ARIMA - catches short-term dynamics well
+- LSTM - unpredictable, sometimes best sometimes worst
 
-ARIMA showed promise on the variable pattern - if you have clear dynamics in your data, it's worth using. The 1.5 weight we have in ensemble seems justified.
+**More data doesn't always help.** Expected LSTM to improve with 2000 points vs 700, but it got worse. RandomForest was the one that actually benefited from more data.
 
-LSTM needs way more training data. At 700 points it's either matching simpler models or failing badly. The 1.0 weight in ensemble is probably right - let it contribute when it works, but don't rely on it.
+**Workload patterns change over time.** NODE_45098 had different behavior in hours 12-36 vs 0-12. This breaks models trained on early data. Need to handle concept drift.
 
-RandomForest is the safe middle ground. Never the best, but never embarrassingly bad either.
+**For ensemble:** Current weights (Linear 1.0, RF 1.5, ARIMA 1.5, LSTM 1.0) seem reasonable. Maybe should add adaptive weight selection based on recent prediction accuracy.
 
-For future experiments: would be interesting to download more data (several NodeMetrics files = more hours) and see if LSTM improves with 5k+ points. Also the MSResource table has per-microservice data which might have different patterns.
+**Next steps:** Try Google Cluster Data for comparison. Also worth testing the full HybridOptimizer pipeline, not just predictors in isolation.

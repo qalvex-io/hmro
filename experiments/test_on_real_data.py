@@ -91,9 +91,14 @@ def run_real_data_test():
 
     # List of sample files to test
     sample_files = [
-        ("node_4530_sample.csv", "4530_stable"),
-        ("node_45098_sample.csv", "45098_variable"),
-        ("node_36420_sample.csv", "36420_spiky"),
+        # 12h samples (~720 points)
+        ("node_4530_sample.csv", "4530_12h"),
+        ("node_45098_sample.csv", "45098_12h"),
+        ("node_36420_sample.csv", "36420_12h"),
+        # 36h samples (~2000 points)
+        ("node_4530_36h.csv", "4530_36h"),
+        ("node_45098_36h.csv", "45098_36h"),
+        ("node_36420_36h.csv", "36420_36h"),
     ]
 
     for filename, label in sample_files:
