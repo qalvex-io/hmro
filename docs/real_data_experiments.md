@@ -104,4 +104,39 @@ Run: `python -m experiments.test_on_real_data`
 
 **For ensemble:** Current weights (Linear 1.0, RF 1.5, ARIMA 1.5, LSTM 1.0) seem reasonable. Maybe should add adaptive weight selection based on recent prediction accuracy.
 
-**Next steps:** Try Google Cluster Data for comparison. Also worth testing the full HybridOptimizer pipeline, not just predictors in isolation.
+**Next steps:** ~~Try Google Cluster Data for comparison.~~ Done, see below. Also worth testing the full HybridOptimizer pipeline, not just predictors in isolation.
+
+---
+
+## Cross-Provider Comparison: Google Data
+
+Added **Google Cluster Data 2019** for cross-provider validation:
+https://github.com/google/cluster-data
+
+Downloaded `instance_usage` from Google Cloud Storage (~500MB compressed). Different format - JSON with nested fields. Converted to CSV matching our Alibaba structure.
+
+### Google Samples
+
+| Machine ID | Points | CPU Range | Notes |
+|------------|--------|-----------|-------|
+| 376470499483 | ~2000 | 2-8% | Low utilization, some variance |
+| 102738905313 | ~1800 | 0.5-3% | Very stable, near-idle |
+
+### Results
+
+| Predictor | Machine 1 | Machine 2 |
+|-----------|-----------|-----------|
+| Linear | 1.08 | 0.30 |
+| RandomForest | 0.97 | **0.25** |
+| ARIMA | **0.69** | 0.30 |
+| LSTM | 1.26 | 0.67 |
+
+### Cross-Provider Observations
+
+Different providers = different optimal predictors:
+- **Alibaba (high utilization, dynamic)**: RF and Linear dominate
+- **Google (low utilization, stable)**: ARIMA wins on Machine 1, RF on Machine 2
+
+The lower MAE values on Google data reflect the narrower CPU range (0-8% vs 12-68% on Alibaba). Percentage-wise, errors are similar.
+
+LSTM consistently underperforms across both providers. Current ensemble weights (LSTM at 1.0) seem appropriate - it contributes but doesn't dominate.

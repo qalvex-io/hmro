@@ -21,7 +21,8 @@ from optimizer.predictors import (
 
 from .utils import save_experiment_results
 
-DATA_DIR = Path(__file__).parent.parent / "data" / "samples" / "alibaba_v2022"
+ALIBABA_DIR = Path(__file__).parent.parent / "data" / "samples" / "alibaba_v2022"
+GOOGLE_DIR = Path(__file__).parent.parent / "data" / "samples" / "google_2019"
 
 
 def load_node_data(filepath: Path) -> pd.DataFrame:
@@ -86,31 +87,44 @@ def run_on_timeseries(values: np.ndarray, name: str):
 
 
 def run_real_data_test():
-    """Run predictors on real Alibaba data."""
+    """Run predictors on real data from multiple providers."""
     results = {}
 
-    # List of sample files to test
-    sample_files = [
-        # 12h samples (~720 points)
-        ("node_4530_sample.csv", "4530_12h"),
-        ("node_45098_sample.csv", "45098_12h"),
-        ("node_36420_sample.csv", "36420_12h"),
-        # 36h samples (~2000 points)
-        ("node_4530_36h.csv", "4530_36h"),
-        ("node_45098_36h.csv", "45098_36h"),
-        ("node_36420_36h.csv", "36420_36h"),
+    # Alibaba samples
+    alibaba_files = [
+        ("node_4530_sample.csv", "alibaba_4530_12h"),
+        ("node_45098_sample.csv", "alibaba_45098_12h"),
+        ("node_36420_sample.csv", "alibaba_36420_12h"),
+        ("node_4530_36h.csv", "alibaba_4530_36h"),
+        ("node_45098_36h.csv", "alibaba_45098_36h"),
+        ("node_36420_36h.csv", "alibaba_36420_36h"),
     ]
 
-    for filename, label in sample_files:
-        sample_file = DATA_DIR / filename
-        if not sample_file.exists():
-            print(f"Skipping {filename} - not found")
-            continue
+    # Google samples
+    google_files = [
+        ("machine_376470499483.csv", "google_m1"),
+        ("machine_102738905313.csv", "google_m2"),
+    ]
 
+    # Test Alibaba
+    print("\n=== ALIBABA DATA ===")
+    for filename, label in alibaba_files:
+        sample_file = ALIBABA_DIR / filename
+        if not sample_file.exists():
+            continue
         df = load_node_data(sample_file)
         print(f"\nLoaded {len(df)} records from {filename}")
+        cpu_values = df["cpu_utilization"].values
+        results[f"{label}_cpu"] = run_on_timeseries(cpu_values, f"{label} CPU")
 
-        # Test on CPU utilization
+    # Test Google
+    print("\n=== GOOGLE DATA ===")
+    for filename, label in google_files:
+        sample_file = GOOGLE_DIR / filename
+        if not sample_file.exists():
+            continue
+        df = load_node_data(sample_file)
+        print(f"\nLoaded {len(df)} records from {filename}")
         cpu_values = df["cpu_utilization"].values
         results[f"{label}_cpu"] = run_on_timeseries(cpu_values, f"{label} CPU")
 
