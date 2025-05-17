@@ -64,3 +64,33 @@ class WorkloadClassifier:
             "samples": len(self._history),
             "type": self.classify().value,
         }
+
+
+# Window size config for main workload types
+WINDOW_SIZE_CONFIG: dict[WorkloadType, dict[str, int]] = {
+    WorkloadType.STABLE: {"min": 8, "default": 10, "max": 15},
+    WorkloadType.SPIKY: {"min": 3, "default": 5, "max": 7},
+}
+
+
+class DynamicWindowSelector:
+    """Selects window size based on workload pattern."""
+
+    def __init__(self, classifier_window: int = 20):
+        self._classifier = WorkloadClassifier(window_size=classifier_window)
+        self._current_window: int = 5
+
+    def add_sample(self, value: float) -> None:
+        """Add sample and update window size."""
+        self._classifier.add_sample(value)
+        self._update_window()
+
+    def _update_window(self) -> None:
+        """Update window based on workload type."""
+        workload_type = self._classifier.classify()
+        config = WINDOW_SIZE_CONFIG[workload_type]
+        self._current_window = config["default"]
+
+    def get_window_size(self) -> int:
+        """Get current window size."""
+        return self._current_window

@@ -3,7 +3,7 @@
 from .adaptive_ensemble import AdaptiveEnsemblePredictor
 from .arima import ARIMAPredictor
 from .base import BasePredictor
-from .classifier import WorkloadClassifier, WorkloadType
+from .classifier import DynamicWindowSelector, WorkloadClassifier, WorkloadType
 from .ensemble import EnsemblePredictor
 from .linear import LinearPredictor
 from .lstm import PYTORCH_AVAILABLE, LSTMPredictor
@@ -15,6 +15,7 @@ __all__ = [
     "ARIMAPredictor",
     "AdaptiveEnsemblePredictor",
     "BasePredictor",
+    "DynamicWindowSelector",
     "EnsemblePredictor",
     "HybridPredictor",
     "LSTMPredictor",
