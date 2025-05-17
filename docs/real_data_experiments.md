@@ -140,3 +140,30 @@ Different providers = different optimal predictors:
 The lower MAE values on Google data reflect the narrower CPU range (0-8% vs 12-68% on Alibaba). Percentage-wise, errors are similar.
 
 LSTM consistently underperforms across both providers. Current ensemble weights (LSTM at 1.0) seem appropriate - it contributes but doesn't dominate.
+
+---
+
+## Full Pipeline: HMRO vs HPA
+
+Finally tested the whole thing - running HybridOptimizer and HPA on real traces.
+
+Run: `python -m experiments.simulate_on_traces`
+
+### Results
+
+| Trace | Optimizer | Scaling Ops | Avg Replicas | SLA Violations |
+|-------|-----------|-------------|--------------|----------------|
+| alibaba_4530 (stable) | HPA | 1 | 1.0 | 0 |
+| | HMRO | 1 | 1.01 | 0 |
+| alibaba_45098 (dynamic) | HPA | 198 | 9.47 | 2 |
+| | HMRO | 2 | 3.69 | 2 |
+| alibaba_36420 (spiky) | HPA | 3 | 1.24 | 0 |
+| | HMRO | 0 | 2.0 | 0 |
+
+Google traces similar - both stable on low-utilization workloads.
+
+### Takeaway
+
+On alibaba_45098: HPA goes crazy with 198 scaling ops. HMRO does 2. Same SLA violations, but HMRO uses way less replicas (3.69 vs 9.47).
+
+This is what HMRO was built for - no reactive thrashing.
