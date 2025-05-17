@@ -1,10 +1,9 @@
-"""Test predictors on real production data.
+"""Benchmark predictors on real production data.
 
 Usage:
-    python -m experiments.test_on_real_data
+    python -m experiments.benchmark_real_data
 """
 
-import os
 from datetime import datetime
 from pathlib import Path
 
