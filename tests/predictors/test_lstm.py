@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from optimizer.config import LSTM_EPOCHS, LSTM_HIDDEN_SIZE, LSTM_NUM_LAYERS
 from optimizer.predictors.lstm import PYTORCH_AVAILABLE, LSTMPredictor
 
 
@@ -13,9 +14,9 @@ class TestLSTMPredictor:
     def test_init_defaults(self):
         """Should use default parameters."""
         predictor = LSTMPredictor()
-        assert predictor.hidden_size == 32
-        assert predictor.num_layers == 1
-        assert predictor.epochs == 50
+        assert predictor.hidden_size == LSTM_HIDDEN_SIZE
+        assert predictor.num_layers == LSTM_NUM_LAYERS
+        assert predictor.epochs == LSTM_EPOCHS
 
     def test_init_custom(self):
         """Should accept custom parameters."""

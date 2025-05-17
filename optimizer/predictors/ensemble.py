@@ -6,6 +6,13 @@ import logging
 
 import numpy as np
 
+from optimizer.config import (
+    ENSEMBLE_WEIGHT_ARIMA,
+    ENSEMBLE_WEIGHT_LINEAR,
+    ENSEMBLE_WEIGHT_LSTM,
+    ENSEMBLE_WEIGHT_RF,
+)
+
 from .base import BasePredictor
 
 logger = logging.getLogger(__name__)
@@ -70,11 +77,11 @@ class EnsemblePredictor(BasePredictor):
         from .random_forest import RandomForestPredictor
 
         ensemble = cls()
-        ensemble.add_predictor(LinearPredictor(), weight=1.0)
-        ensemble.add_predictor(RandomForestPredictor(), weight=1.5)
-        ensemble.add_predictor(ARIMAPredictor(), weight=1.5)
+        ensemble.add_predictor(LinearPredictor(), weight=ENSEMBLE_WEIGHT_LINEAR)
+        ensemble.add_predictor(RandomForestPredictor(), weight=ENSEMBLE_WEIGHT_RF)
+        ensemble.add_predictor(ARIMAPredictor(), weight=ENSEMBLE_WEIGHT_ARIMA)
 
         if PYTORCH_AVAILABLE:
-            ensemble.add_predictor(LSTMPredictor(), weight=1.0)
+            ensemble.add_predictor(LSTMPredictor(), weight=ENSEMBLE_WEIGHT_LSTM)
 
         return ensemble
