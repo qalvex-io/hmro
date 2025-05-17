@@ -1,0 +1,86 @@
+{
+  "experiment": "concept_drift",
+  "start_time": "2025-05-17T13:15:22.843701",
+  "end_time": "2025-05-17T13:15:26.959054",
+  "duration_seconds": 4.115353,
+  "results": {
+    "node_45098 (variable)": {
+      "linear": {
+        "same_segment": 3.4605237076633477,
+        "drift_impact": 3.6109416913732315,
+        "more_data": 6.038427302127844,
+        "recent_only": 7.0187085794917845
+      },
+      "rf": {
+        "same_segment": 1.4078679830522842,
+        "drift_impact": 3.853136206145587,
+        "more_data": 6.039901342277892,
+        "recent_only": 12.007042909833595
+      },
+      "arima": {
+        "same_segment": 17.756364268065184,
+        "drift_impact": 10.16737752355471,
+        "more_data": 7.320753375551293,
+        "recent_only": 7.312357695960327
+      },
+      "lstm": {
+        "same_segment": 33.55025748366981,
+        "drift_impact": 9.176660659710958,
+        "more_data": 20.145303023872422,
+        "recent_only": 34.5194059267281
+      }
+    },
+    "node_36420 (spiky)": {
+      "linear": {
+        "same_segment": 2.0931902052801306,
+        "drift_impact": 2.669625792524463,
+        "more_data": 2.5395634597881127,
+        "recent_only": 4.353435795691318
+      },
+      "rf": {
+        "same_segment": 0.8795721249778589,
+        "drift_impact": 2.9008064806783733,
+        "more_data": 2.9797529299461223,
+        "recent_only": 4.646239607915528
+      },
+      "arima": {
+        "same_segment": 13.19637697398547,
+        "drift_impact": 2.8121020761578808,
+        "more_data": 6.887299772017588,
+        "recent_only": 6.887937485597559
+      },
+      "lstm": {
+        "same_segment": 11.195520044537245,
+        "drift_impact": 3.2188667839884766,
+        "more_data": 12.815036874781061,
+        "recent_only": 21.897818599400797
+      }
+    },
+    "node_4530 (stable)": {
+      "linear": {
+        "same_segment": 1.1414482290402106,
+        "drift_impact": 1.057065648619529,
+        "more_data": 1.415634710799574,
+        "recent_only": 1.5870589125201238
+      },
+      "rf": {
+        "same_segment": 0.4181484781837639,
+        "drift_impact": 1.3861013468411445,
+        "more_data": 1.4205578390424398,
+        "recent_only": 1.845777913383812
+      },
+      "arima": {
+        "same_segment": 1.7906563170010212,
+        "drift_impact": 2.057573205478613,
+        "more_data": 2.111254953517601,
+        "recent_only": 2.1145140812706784
+      },
+      "lstm": {
+        "same_segment": 1.8509798096634589,
+        "drift_impact": 2.1285395062261068,
+        "more_data": 2.189111634773664,
+        "recent_only": 2.547243304432165
+      }
+    }
+  }
+}
