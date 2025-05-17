@@ -1,0 +1,90 @@
+"""Adaptive ensemble that adjusts weights based on workload pattern."""
+
+from __future__ import annotations
+
+import logging
+
+import numpy as np
+
+from .base import BasePredictor
+from .classifier import WorkloadClassifier, WorkloadType
+from .ensemble import EnsemblePredictor
+
+logger = logging.getLogger(__name__)
+
+# Weight profiles for different workload types
+WEIGHT_PROFILES: dict[WorkloadType, dict[str, float]] = {
+    WorkloadType.STABLE: {
+        "linear": 2.0,
+        "rf": 1.5,
+        "arima": 0.5,
+        "lstm": 0.3,
+    },
+    WorkloadType.SPIKY: {
+        "linear": 0.5,
+        "rf": 2.0,
+        "arima": 1.5,
+        "lstm": 0.5,
+    },
+}
+
+
+class AdaptiveEnsemblePredictor(BasePredictor):
+    """Ensemble that adapts predictor weights based on workload pattern.
+
+    Uses WorkloadClassifier to detect pattern (stable, spiky)
+    and adjusts weights accordingly.
+    """
+
+    def __init__(self, classifier_window: int = 20):
+        self._ensemble: EnsemblePredictor | None = None
+        self._classifier = WorkloadClassifier(window_size=classifier_window)
+        self._predictor_names: list[str] = []
+        self._current_type: WorkloadType = WorkloadType.STABLE
+        self._is_fitted = False
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> None:
+        """Train ensemble and initialize classifier with training data."""
+        self._ensemble = EnsemblePredictor.create_default()
+        self._ensemble.fit(X, y)
+
+        # Get predictor names for weight mapping
+        self._predictor_names = []
+        for p in self._ensemble.predictors:
+            name = type(p).__name__.lower().replace("predictor", "")
+            self._predictor_names.append(name)
+
+        # Initialize classifier with training data
+        for val in y[-self._classifier.window_size :]:
+            self._classifier.add_sample(float(val))
+
+        self._is_fitted = True
+        logger.debug(f"AdaptiveEnsemble fitted with {len(self._predictor_names)} predictors")
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """Predict with adaptive weights based on current workload type."""
+        if not self._is_fitted or self._ensemble is None:
+            return np.full(len(X), 50.0)
+
+        # Classify current workload
+        self._current_type = self._classifier.classify()
+
+        # Get weight profile for this workload type
+        profile = WEIGHT_PROFILES.get(self._current_type, WEIGHT_PROFILES[WorkloadType.STABLE])
+
+        # Map weights to predictors
+        new_weights = []
+        for name in self._predictor_names:
+            weight = profile.get(name, 1.0)
+            new_weights.append(weight)
+
+        # Update ensemble weights
+        self._ensemble._weights = new_weights
+
+        logger.debug(f"Workload: {self._current_type.value}, weights: {dict(zip(self._predictor_names, new_weights, strict=True))}")
+
+        return self._ensemble.predict(X)
+
+    def update(self, actual_value: float) -> None:
+        """Update classifier with new observation."""
+        self._classifier.add_sample(actual_value)

@@ -1,5 +1,6 @@
 """ML predictors for load forecasting."""
 
+from .adaptive_ensemble import AdaptiveEnsemblePredictor
 from .arima import ARIMAPredictor
 from .base import BasePredictor
 from .classifier import WorkloadClassifier, WorkloadType
@@ -12,6 +13,7 @@ from .random_forest import RandomForestPredictor
 __all__ = [
     "PYTORCH_AVAILABLE",
     "ARIMAPredictor",
+    "AdaptiveEnsemblePredictor",
     "BasePredictor",
     "EnsemblePredictor",
     "HybridPredictor",
