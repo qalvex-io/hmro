@@ -34,6 +34,17 @@ class TestDynamicWindowSelector:
         window = selector.get_window_size()
         assert window == WINDOW_SIZE_CONFIG[WorkloadType.SPIKY]["default"]
 
+    def test_trending_workload_window(self):
+        """Test trending workload gets medium window."""
+        selector = DynamicWindowSelector(classifier_window=10)
+
+        # Add trending values (steady increase)
+        for i in range(20):
+            selector.add_sample(30.0 + i * 2)
+
+        window = selector.get_window_size()
+        assert window == WINDOW_SIZE_CONFIG[WorkloadType.TRENDING]["default"]
+
 
 class TestWindowSizeConfig:
     """Tests for window size configuration."""

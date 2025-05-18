@@ -66,10 +66,12 @@ class WorkloadClassifier:
         }
 
 
-# Window size config for main workload types
+# Window size config per workload type
 WINDOW_SIZE_CONFIG: dict[WorkloadType, dict[str, int]] = {
     WorkloadType.STABLE: {"min": 8, "default": 10, "max": 15},
     WorkloadType.SPIKY: {"min": 3, "default": 5, "max": 7},
+    WorkloadType.TRENDING: {"min": 5, "default": 7, "max": 10},
+    WorkloadType.SEASONAL: {"min": 10, "default": 15, "max": 20},
 }
 
 
