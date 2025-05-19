@@ -69,3 +69,48 @@ class ConfidencePredictor(BasePredictor):
         max_error = 50.0
         confidence = 1.0 - (mean_error / max_error)
         return max(0.0, min(1.0, confidence))
+
+
+class ConfidenceEnsemble(BasePredictor):
+    """Ensemble that weights predictions by predictor confidence."""
+
+    def __init__(self, min_confidence: float = 0.2):
+        self._predictors: list[ConfidencePredictor] = []
+        self._min_confidence = min_confidence
+        self._is_fitted = False
+
+    def add_predictor(self, predictor: BasePredictor) -> None:
+        """Add predictor wrapped with confidence tracking."""
+        wrapped = ConfidencePredictor(predictor)
+        self._predictors.append(wrapped)
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> None:
+        """Train all predictors."""
+        for p in self._predictors:
+            p.fit(X, y)
+        self._is_fitted = True
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """Predict using confidence-weighted average."""
+        if not self._is_fitted or not self._predictors:
+            return np.full(len(X), DEFAULT_FALLBACK_VALUE)
+
+        predictions = []
+        confidences = []
+
+        for p in self._predictors:
+            pred = p._predictor.predict(X)
+            conf = p.get_confidence()
+            predictions.append(pred)
+            confidences.append(max(conf, self._min_confidence))
+
+        pred_array = np.array(predictions)
+        conf_array = np.array(confidences)
+        weights = conf_array / conf_array.sum()
+
+        return np.average(pred_array, axis=0, weights=weights)
+
+    def update_errors(self, actual: float) -> None:
+        """Update error history for all predictors."""
+        for p in self._predictors:
+            p.update_error(actual)
