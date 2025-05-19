@@ -65,6 +65,9 @@ class ConfidencePredictor(BasePredictor):
 
     def get_confidence(self) -> float:
         """Calculate confidence score based on recent errors."""
+        if len(self._error_history) == 0:
+            return 0.5  # Neutral confidence when no history
+
         mean_error = np.mean(list(self._error_history))
         max_error = 50.0
         confidence = 1.0 - (mean_error / max_error)

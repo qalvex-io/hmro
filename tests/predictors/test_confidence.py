@@ -75,6 +75,17 @@ class TestConfidencePredictor:
         predictions = predictor.predict(X[:5])
         assert all(p == 99.0 for p in predictions)
 
+    def test_confidence_cold_start(self):
+        """Test confidence when no error history exists."""
+        base = LinearPredictor()
+        predictor = ConfidencePredictor(base)
+
+        # No errors added - cold start scenario
+        confidence = predictor.get_confidence()
+
+        # Should return neutral confidence
+        assert confidence == 0.5
+
 
 class TestConfidenceEnsemble:
     """Tests for ConfidenceEnsemble."""
