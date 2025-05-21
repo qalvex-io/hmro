@@ -26,6 +26,18 @@ WEIGHT_PROFILES: dict[WorkloadType, dict[str, float]] = {
         "arima": 1.5,
         "lstm": 0.5,
     },
+    WorkloadType.TRENDING: {
+        "linear": 1.0,
+        "rf": 1.0,
+        "arima": 2.0,
+        "lstm": 1.0,
+    },
+    WorkloadType.SEASONAL: {
+        "linear": 0.5,
+        "rf": 1.0,
+        "arima": 2.0,
+        "lstm": 1.5,
+    },
 }
 
 
@@ -88,3 +100,15 @@ class AdaptiveEnsemblePredictor(BasePredictor):
     def update(self, actual_value: float) -> None:
         """Update classifier with new observation."""
         self._classifier.add_sample(actual_value)
+
+    def get_current_profile(self) -> dict:
+        """Get current workload type and weights."""
+        if not self._is_fitted:
+            return {"type": "unknown", "weights": {}}
+
+        profile = WEIGHT_PROFILES.get(self._current_type, {})
+        return {
+            "type": self._current_type.value,
+            "weights": dict(zip(self._predictor_names, self._ensemble._weights or [], strict=False)),
+            "profile": profile,
+        }
