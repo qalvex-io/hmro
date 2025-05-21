@@ -94,3 +94,57 @@ class TestWeightProfiles:
         """Spiky workload should favor RF predictor."""
         profile = WEIGHT_PROFILES[WorkloadType.SPIKY]
         assert profile["rf"] >= profile["linear"]
+
+    def test_trending_profile_exists(self):
+        """Test trending profile exists."""
+        assert WorkloadType.TRENDING in WEIGHT_PROFILES
+        profile = WEIGHT_PROFILES[WorkloadType.TRENDING]
+        assert "linear" in profile
+        assert "arima" in profile
+
+    def test_seasonal_profile_exists(self):
+        """Test seasonal profile exists."""
+        assert WorkloadType.SEASONAL in WEIGHT_PROFILES
+        profile = WEIGHT_PROFILES[WorkloadType.SEASONAL]
+        assert "arima" in profile
+        assert "lstm" in profile
+
+    def test_trending_favors_arima(self):
+        """Trending workload should favor ARIMA."""
+        profile = WEIGHT_PROFILES[WorkloadType.TRENDING]
+        assert profile["arima"] >= profile["linear"]
+        assert profile["arima"] >= profile["rf"]
+
+    def test_seasonal_favors_arima_lstm(self):
+        """Seasonal workload should favor ARIMA and LSTM."""
+        profile = WEIGHT_PROFILES[WorkloadType.SEASONAL]
+        assert profile["arima"] >= profile["linear"]
+        assert profile["lstm"] >= profile["linear"]
+
+
+class TestGetCurrentProfile:
+    """Tests for get_current_profile method."""
+
+    def test_returns_unknown_when_not_fitted(self):
+        """Should return unknown type when not fitted."""
+        predictor = AdaptiveEnsemblePredictor()
+        result = predictor.get_current_profile()
+
+        assert result["type"] == "unknown"
+        assert result["weights"] == {}
+
+    def test_returns_profile_after_fit(self):
+        """Should return profile info after fitting."""
+        predictor = AdaptiveEnsemblePredictor()
+
+        X = np.random.rand(30, 5) * 50
+        y = np.random.rand(30) * 50
+
+        predictor.fit(X, y)
+        predictor.predict(X[:1])  # trigger classification
+
+        result = predictor.get_current_profile()
+
+        assert result["type"] in ["stable", "spiky", "trending", "seasonal"]
+        assert "weights" in result
+        assert "profile" in result
