@@ -1,0 +1,24 @@
+{
+  "experiment": "adaptive_vs_fixed",
+  "start_time": "2025-05-24T19:37:45.146105",
+  "end_time": "2025-05-24T19:37:47.992534",
+  "duration_seconds": 2.846429,
+  "results": {
+    "stable": {
+      "fixed": 4.025863548018508,
+      "adaptive": 4.091915591832462
+    },
+    "spiky": {
+      "fixed": 9.694378359187578,
+      "adaptive": 9.750940782400152
+    },
+    "daily": {
+      "fixed": 9.190145948576442,
+      "adaptive": 11.18515611396276
+    },
+    "trending": {
+      "fixed": 5.659842066194085,
+      "adaptive": 8.107464876909905
+    }
+  }
+}
