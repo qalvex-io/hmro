@@ -101,6 +101,39 @@ class AdaptiveEnsemblePredictor(BasePredictor):
         """Update classifier with new observation."""
         self._classifier.add_sample(actual_value)
 
+    def forecast(self, steps: int = 1) -> np.ndarray:
+        """Forecast future values using predictors that support it."""
+        if not self._is_fitted or self._ensemble is None:
+            return np.full(steps, 50.0)
+
+        # Classify current workload and update weights
+        self._current_type = self._classifier.classify()
+        profile = WEIGHT_PROFILES.get(self._current_type, WEIGHT_PROFILES[WorkloadType.STABLE])
+
+        # Collect forecasts from predictors that have forecast method
+        forecasts = []
+        weights = []
+
+        for i, predictor in enumerate(self._ensemble.predictors):
+            if hasattr(predictor, "forecast"):
+                try:
+                    fc = predictor.forecast(steps=steps)
+                    forecasts.append(fc)
+                    name = self._predictor_names[i]
+                    weights.append(profile.get(name, 1.0))
+                except Exception:
+                    pass
+
+        if not forecasts:
+            return np.full(steps, 50.0)
+
+        # Weighted average of forecasts
+        forecasts_arr = np.array(forecasts)
+        weights_arr = np.array(weights)
+        weights_arr = weights_arr / weights_arr.sum()
+
+        return np.average(forecasts_arr, axis=0, weights=weights_arr)
+
     def get_current_profile(self) -> dict:
         """Get current workload type and weights."""
         if not self._is_fitted:
