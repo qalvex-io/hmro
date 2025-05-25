@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2025-05-25
+
+Adaptive ML for workload-aware prediction.
+
+### Added
+
+- **AdaptiveEnsemblePredictor**
+  - Automatic weight adjustment based on workload type
+  - Profiles for stable, spiky, trending, and seasonal patterns
+  - Uses WorkloadClassifier for pattern detection
+  - get_current_profile() method for debugging
+
+- **ProactiveOptimizer adaptive mode**
+  - New `adaptive=True` option to use AdaptiveEnsemblePredictor
+  - Automatic predictor updates during optimization
+
+- **Adaptive vs Fixed benchmark**
+  - Comparison experiment for ensemble strategies
+  - Results vary by pattern type
+
+### Changed
+
+- Extended WEIGHT_PROFILES with trending and seasonal patterns
+- AdaptiveEnsemblePredictor now supports forecast() method
+
 ## [0.12.0] - 2025-05-17
 
 Neural network predictor for time series forecasting.

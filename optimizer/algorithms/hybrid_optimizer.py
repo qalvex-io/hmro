@@ -3,24 +3,26 @@
 import logging
 from typing import Any
 
+from optimizer.config import (
+    ADAPTIVE_ERROR_WINDOW,
+    ADAPTIVE_HIGH_ERROR_THRESHOLD,
+    ADAPTIVE_LOW_ERROR_THRESHOLD,
+    ADAPTIVE_WEIGHT_MAX,
+    ADAPTIVE_WEIGHT_MIN,
+    ADAPTIVE_WEIGHT_STEP,
+    DEFAULT_ML_WEIGHT,
+)
+
 from .ml_optimizer import MLOptimizer
 from .rule_based import RuleBasedOptimizer
 
 logger = logging.getLogger(__name__)
 
-# Adaptive mode constants
-_ADAPTIVE_ERROR_WINDOW = 10
-_ADAPTIVE_HIGH_ERROR_THRESHOLD = 15.0
-_ADAPTIVE_LOW_ERROR_THRESHOLD = 5.0
-_ADAPTIVE_WEIGHT_STEP = 0.1
-_ADAPTIVE_WEIGHT_MIN = 0.2
-_ADAPTIVE_WEIGHT_MAX = 0.8
-
 
 class HybridOptimizer:
     """Combines rule-based and ML optimizers."""
 
-    def __init__(self, ml_weight: float = 0.5, adaptive: bool = False):
+    def __init__(self, ml_weight: float = DEFAULT_ML_WEIGHT, adaptive: bool = False):
         self.rule_based = RuleBasedOptimizer()
         self.ml = MLOptimizer()
         self._initial_weight = ml_weight
@@ -53,7 +55,7 @@ class HybridOptimizer:
         self._last_prediction = self.ml.predict_next()
 
         # Adjust weight in adaptive mode
-        if self.adaptive and len(self._prediction_errors) >= _ADAPTIVE_ERROR_WINDOW:
+        if self.adaptive and len(self._prediction_errors) >= ADAPTIVE_ERROR_WINDOW:
             self._adjust_weight()
 
         # Get decisions from both
@@ -94,14 +96,14 @@ class HybridOptimizer:
 
     def _adjust_weight(self) -> None:
         """Adjust ml_weight based on recent prediction errors."""
-        recent_errors = self._prediction_errors[-_ADAPTIVE_ERROR_WINDOW:]
+        recent_errors = self._prediction_errors[-ADAPTIVE_ERROR_WINDOW:]
         avg_error = sum(recent_errors) / len(recent_errors)
 
         # If error is high, reduce ML weight
-        if avg_error > _ADAPTIVE_HIGH_ERROR_THRESHOLD:
-            self.ml_weight = max(_ADAPTIVE_WEIGHT_MIN, self.ml_weight - _ADAPTIVE_WEIGHT_STEP)
+        if avg_error > ADAPTIVE_HIGH_ERROR_THRESHOLD:
+            self.ml_weight = max(ADAPTIVE_WEIGHT_MIN, self.ml_weight - ADAPTIVE_WEIGHT_STEP)
             logger.debug(f"High error ({avg_error:.1f}), reducing ML weight to {self.ml_weight}")
         # If error is low, increase ML weight
-        elif avg_error < _ADAPTIVE_LOW_ERROR_THRESHOLD:
-            self.ml_weight = min(_ADAPTIVE_WEIGHT_MAX, self.ml_weight + _ADAPTIVE_WEIGHT_STEP)
+        elif avg_error < ADAPTIVE_LOW_ERROR_THRESHOLD:
+            self.ml_weight = min(ADAPTIVE_WEIGHT_MAX, self.ml_weight + ADAPTIVE_WEIGHT_STEP)
             logger.debug(f"Low error ({avg_error:.1f}), increasing ML weight to {self.ml_weight}")
