@@ -1,13 +1,14 @@
 """Tests for HybridOptimizer."""
 
 from optimizer.algorithms import HybridOptimizer
+from optimizer.config import DEFAULT_ML_WEIGHT
 from tests.helpers import assert_no_action, assert_scale_up
 
 
 class TestHybridOptimizer:
     def test_init_default_weight(self):
         optimizer = HybridOptimizer()
-        assert optimizer.ml_weight == 0.5
+        assert optimizer.ml_weight == DEFAULT_ML_WEIGHT
 
     def test_init_custom_weight(self):
         optimizer = HybridOptimizer(ml_weight=0.7)

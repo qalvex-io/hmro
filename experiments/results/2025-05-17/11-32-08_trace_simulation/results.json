@@ -1,0 +1,78 @@
+{
+  "experiment": "trace_simulation",
+  "start_time": "2025-05-17T11:32:08.478645",
+  "end_time": "2025-05-17T11:32:19.147637",
+  "duration_seconds": 10.668992,
+  "results": {
+    "alibaba_4530": {
+      "hpa": {
+        "scale_ops": 1,
+        "avg_replicas": 1.0,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro": {
+        "scale_ops": 1,
+        "avg_replicas": 1.01,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      }
+    },
+    "alibaba_45098": {
+      "hpa": {
+        "scale_ops": 198,
+        "avg_replicas": 9.47,
+        "sla_violations": 2,
+        "sla_rate": 0.1
+      },
+      "hmro": {
+        "scale_ops": 2,
+        "avg_replicas": 3.69,
+        "sla_violations": 2,
+        "sla_rate": 0.1
+      }
+    },
+    "alibaba_36420": {
+      "hpa": {
+        "scale_ops": 3,
+        "avg_replicas": 1.24,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro": {
+        "scale_ops": 0,
+        "avg_replicas": 2.0,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      }
+    },
+    "google_376470": {
+      "hpa": {
+        "scale_ops": 1,
+        "avg_replicas": 1.0,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro": {
+        "scale_ops": 1,
+        "avg_replicas": 1.02,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      }
+    },
+    "google_102738": {
+      "hpa": {
+        "scale_ops": 1,
+        "avg_replicas": 1.0,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro": {
+        "scale_ops": 1,
+        "avg_replicas": 1.02,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      }
+    }
+  }
+}

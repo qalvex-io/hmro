@@ -6,10 +6,10 @@ from .reports import AnalyticsReport, ReportGenerator
 from .trends import TrendAnalyzer, TrendDirection, TrendResult
 
 __all__ = [
+    "AnalyticsReport",
     "Anomaly",
     "AnomalyDetector",
     "AnomalyType",
-    "AnalyticsReport",
     "HistoricalAnalyzer",
     "ReportGenerator",
     "TrendAnalyzer",

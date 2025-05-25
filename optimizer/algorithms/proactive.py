@@ -5,6 +5,7 @@ from typing import Any
 
 import numpy as np
 
+from optimizer.predictors.adaptive_ensemble import AdaptiveEnsemblePredictor
 from optimizer.predictors.arima import ARIMAPredictor
 from optimizer.predictors.base import BasePredictor
 
@@ -21,10 +22,17 @@ class ProactiveOptimizer(BaseOptimizer):
         predictor: BasePredictor | None = None,
         forecast_steps: int = 3,
         min_history: int = 15,
+        adaptive: bool = False,
         **kwargs,
     ):
         super().__init__(**kwargs)
-        self.predictor = predictor or ARIMAPredictor()
+        self.adaptive = adaptive
+        if predictor is not None:
+            self.predictor = predictor
+        elif adaptive:
+            self.predictor = AdaptiveEnsemblePredictor()
+        else:
+            self.predictor = ARIMAPredictor()
         self.forecast_steps = forecast_steps
         self.min_history = min_history
         self._history: list[float] = []
@@ -34,6 +42,9 @@ class ProactiveOptimizer(BaseOptimizer):
         """Add CPU measurement to history."""
         self._history.append(cpu_usage)
         self._trained = False
+        # Update adaptive ensemble classifier
+        if self.adaptive and hasattr(self.predictor, "update"):
+            self.predictor.update(cpu_usage)
 
     def _train_predictor(self) -> bool:
         """Train predictor on collected history."""

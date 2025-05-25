@@ -1,0 +1,125 @@
+{
+  "experiment": "scale_down",
+  "start_time": "2025-05-17T13:35:41.237286",
+  "end_time": "2025-05-17T13:36:13.949734",
+  "duration_seconds": 32.712448,
+  "results": {
+    "node_36420 (spiky)": {
+      "hpa": {
+        "scale_ops": 3,
+        "avg_replicas": 1.24,
+        "sla_violations": 0
+      },
+      "hmro_lower_20": {
+        "scale_ops": 0,
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "avg_replicas": 2.0,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro_lower_25": {
+        "scale_ops": 0,
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "avg_replicas": 2.0,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro_lower_30": {
+        "scale_ops": 0,
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "avg_replicas": 2.0,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro_lower_35": {
+        "scale_ops": 0,
+        "scale_ups": 0,
+        "scale_downs": 0,
+        "avg_replicas": 2.0,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      }
+    },
+    "node_45098 (variable)": {
+      "hpa": {
+        "scale_ops": 198,
+        "avg_replicas": 9.47,
+        "sla_violations": 2
+      },
+      "hmro_lower_20": {
+        "scale_ops": 2,
+        "scale_ups": 2,
+        "scale_downs": 0,
+        "avg_replicas": 3.69,
+        "sla_violations": 2,
+        "sla_rate": 0.1
+      },
+      "hmro_lower_25": {
+        "scale_ops": 2,
+        "scale_ups": 2,
+        "scale_downs": 0,
+        "avg_replicas": 3.69,
+        "sla_violations": 2,
+        "sla_rate": 0.1
+      },
+      "hmro_lower_30": {
+        "scale_ops": 2,
+        "scale_ups": 2,
+        "scale_downs": 0,
+        "avg_replicas": 3.69,
+        "sla_violations": 2,
+        "sla_rate": 0.1
+      },
+      "hmro_lower_35": {
+        "scale_ops": 2,
+        "scale_ups": 2,
+        "scale_downs": 0,
+        "avg_replicas": 3.69,
+        "sla_violations": 2,
+        "sla_rate": 0.1
+      }
+    },
+    "node_4530 (stable)": {
+      "hpa": {
+        "scale_ops": 1,
+        "avg_replicas": 1.0,
+        "sla_violations": 0
+      },
+      "hmro_lower_20": {
+        "scale_ops": 1,
+        "scale_ups": 0,
+        "scale_downs": 1,
+        "avg_replicas": 1.01,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro_lower_25": {
+        "scale_ops": 1,
+        "scale_ups": 0,
+        "scale_downs": 1,
+        "avg_replicas": 1.01,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro_lower_30": {
+        "scale_ops": 1,
+        "scale_ups": 0,
+        "scale_downs": 1,
+        "avg_replicas": 1.01,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      },
+      "hmro_lower_35": {
+        "scale_ops": 1,
+        "scale_ups": 0,
+        "scale_downs": 1,
+        "avg_replicas": 1.01,
+        "sla_violations": 0,
+        "sla_rate": 0.0
+      }
+    }
+  }
+}

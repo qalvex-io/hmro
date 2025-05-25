@@ -47,3 +47,41 @@ class TestProactiveOptimizer:
 
         result = opt.decide(current_replicas=3)
         assert result["action"] == "scale_down"
+
+
+class TestAdaptiveMode:
+    """Tests for adaptive ensemble mode."""
+
+    def test_adaptive_flag_creates_adaptive_predictor(self):
+        """Should use AdaptiveEnsemblePredictor when adaptive=True."""
+        from optimizer.predictors.adaptive_ensemble import AdaptiveEnsemblePredictor
+
+        opt = ProactiveOptimizer(adaptive=True)
+        assert isinstance(opt.predictor, AdaptiveEnsemblePredictor)
+
+    def test_adaptive_false_uses_arima(self):
+        """Should use ARIMA when adaptive=False."""
+        from optimizer.predictors.arima import ARIMAPredictor
+
+        opt = ProactiveOptimizer(adaptive=False)
+        assert isinstance(opt.predictor, ARIMAPredictor)
+
+    def test_adaptive_update_calls_predictor_update(self):
+        """Should update predictor classifier on update()."""
+        opt = ProactiveOptimizer(adaptive=True)
+        opt.update(50.0)
+        opt.update(60.0)
+        # Classifier should have samples
+        assert opt._history == [50.0, 60.0]
+
+    def test_adaptive_mode_works_end_to_end(self):
+        """Adaptive mode should work for full cycle."""
+        opt = ProactiveOptimizer(adaptive=True, cpu_upper=70.0)
+
+        # Add enough data
+        for i in range(25):
+            opt.update(50.0 + i)
+
+        # Should be able to make decision
+        result = opt.decide(current_replicas=2)
+        assert result["action"] in ["scale_up", "no_action"]

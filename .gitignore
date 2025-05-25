@@ -398,3 +398,6 @@ kubeconfig
 
 # Project logs
 logs/
+
+# Raw datasets (large files)
+data/raw/

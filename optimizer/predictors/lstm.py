@@ -4,6 +4,14 @@ import logging
 
 import numpy as np
 
+from optimizer.config import (
+    LSTM_EPOCHS,
+    LSTM_HIDDEN_SIZE,
+    LSTM_LEARNING_RATE,
+    LSTM_NUM_LAYERS,
+    LSTM_PATIENCE,
+)
+
 from .base import BasePredictor
 
 logger = logging.getLogger(__name__)
@@ -35,11 +43,11 @@ class LSTMPredictor(BasePredictor):
 
     def __init__(
         self,
-        hidden_size: int = 32,
-        num_layers: int = 1,
-        epochs: int = 50,
-        learning_rate: float = 0.001,
-        patience: int = 5,
+        hidden_size: int = LSTM_HIDDEN_SIZE,
+        num_layers: int = LSTM_NUM_LAYERS,
+        epochs: int = LSTM_EPOCHS,
+        learning_rate: float = LSTM_LEARNING_RATE,
+        patience: int = LSTM_PATIENCE,
     ):
         self.hidden_size = hidden_size
         self.num_layers = num_layers
