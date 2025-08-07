@@ -93,3 +93,21 @@ class TestLSTMPredictor:
         predictor.fit(X, y)
         # Model should be trained (early stopping doesn't prevent training)
         assert predictor._model is not None
+
+    def test_reproducibility_with_seed(self):
+        """Same seed should produce same results."""
+        np.random.seed(42)
+        X = np.random.rand(15, 5) * 80 + 10
+        y = np.random.rand(15) * 80 + 10
+
+        # Train two predictors with same seed
+        p1 = LSTMPredictor(epochs=10, random_state=123)
+        p2 = LSTMPredictor(epochs=10, random_state=123)
+
+        p1.fit(X, y)
+        p2.fit(X, y)
+
+        r1 = p1.predict(X[:3])
+        r2 = p2.predict(X[:3])
+
+        np.testing.assert_array_almost_equal(r1, r2)

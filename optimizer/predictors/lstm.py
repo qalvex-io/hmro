@@ -5,6 +5,7 @@ import logging
 import numpy as np
 
 from optimizer.config import (
+    DEFAULT_RANDOM_STATE,
     LSTM_EPOCHS,
     LSTM_HIDDEN_SIZE,
     LSTM_LEARNING_RATE,
@@ -48,12 +49,14 @@ class LSTMPredictor(BasePredictor):
         epochs: int = LSTM_EPOCHS,
         learning_rate: float = LSTM_LEARNING_RATE,
         patience: int = LSTM_PATIENCE,
+        random_state: int | None = DEFAULT_RANDOM_STATE,
     ):
         self.hidden_size = hidden_size
         self.num_layers = num_layers
         self.epochs = epochs
         self.learning_rate = learning_rate
         self.patience = patience
+        self.random_state = random_state
         self._model = None
         self._min_val = 0.0
         self._max_val = 100.0
@@ -78,6 +81,10 @@ class LSTMPredictor(BasePredictor):
         if len(X) < 10:
             logger.warning("Not enough data for LSTM")
             return
+
+        # Set seed for reproducibility
+        if self.random_state is not None:
+            torch.manual_seed(self.random_state)
 
         # Store normalization params
         all_data = np.concatenate([X.flatten(), y])
