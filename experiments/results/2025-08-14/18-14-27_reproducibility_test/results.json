@@ -1,0 +1,412 @@
+{
+  "experiment": "reproducibility_test",
+  "start_time": "2025-08-14T18:14:27.623720",
+  "end_time": "2025-08-14T18:14:36.231048",
+  "duration_seconds": 8.607328,
+  "results": {
+    "raw": {
+      "stable": {
+        "hpa": {
+          "violations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "over_provision": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "scale_events": [
+            60,
+            80,
+            62,
+            70,
+            65
+          ]
+        },
+        "keda": {
+          "violations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "over_provision": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "scale_events": [
+            83,
+            98,
+            82,
+            95,
+            76
+          ]
+        },
+        "hmro": {
+          "violations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "over_provision": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "scale_events": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "spiky": {
+        "hpa": {
+          "violations": [
+            19,
+            20,
+            9,
+            12,
+            19
+          ],
+          "over_provision": [
+            14,
+            18,
+            24,
+            20,
+            20
+          ],
+          "scale_events": [
+            130,
+            115,
+            115,
+            102,
+            120
+          ]
+        },
+        "keda": {
+          "violations": [
+            19,
+            20,
+            9,
+            12,
+            19
+          ],
+          "over_provision": [
+            14,
+            18,
+            25,
+            20,
+            20
+          ],
+          "scale_events": [
+            142,
+            145,
+            140,
+            137,
+            137
+          ]
+        },
+        "hmro": {
+          "violations": [
+            19,
+            20,
+            9,
+            12,
+            19
+          ],
+          "over_provision": [
+            14,
+            19,
+            29,
+            21,
+            21
+          ],
+          "scale_events": [
+            10,
+            10,
+            10,
+            9,
+            10
+          ]
+        }
+      },
+      "daily": {
+        "hpa": {
+          "violations": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "over_provision": [
+            2,
+            6,
+            5,
+            4,
+            5
+          ],
+          "scale_events": [
+            18,
+            19,
+            16,
+            18,
+            17
+          ]
+        },
+        "keda": {
+          "violations": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "over_provision": [
+            2,
+            6,
+            5,
+            4,
+            5
+          ],
+          "scale_events": [
+            23,
+            20,
+            17,
+            22,
+            17
+          ]
+        },
+        "hmro": {
+          "violations": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "over_provision": [
+            5,
+            1,
+            1,
+            6,
+            3
+          ],
+          "scale_events": [
+            1,
+            1,
+            1,
+            1,
+            3
+          ]
+        }
+      },
+      "burst": {
+        "hpa": {
+          "violations": [
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "over_provision": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "scale_events": [
+            9,
+            11,
+            10,
+            9,
+            10
+          ]
+        },
+        "keda": {
+          "violations": [
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "over_provision": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "scale_events": [
+            9,
+            11,
+            10,
+            9,
+            10
+          ]
+        },
+        "hmro": {
+          "violations": [
+            60,
+            60,
+            60,
+            60,
+            60
+          ],
+          "over_provision": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "scale_events": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        }
+      }
+    },
+    "analysis": {
+      "stable": {
+        "violations": {
+          "hmro": "0.00 [0.00, 0.00]",
+          "hpa": "0.00 [0.00, 0.00]",
+          "keda": "0.00 [0.00, 0.00]",
+          "hmro_vs_hpa_pvalue": NaN,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": NaN,
+          "hmro_vs_keda_significant": false
+        },
+        "over_provision": {
+          "hmro": "0.00 [0.00, 0.00]",
+          "hpa": "0.00 [0.00, 0.00]",
+          "keda": "0.00 [0.00, 0.00]",
+          "hmro_vs_hpa_pvalue": NaN,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": NaN,
+          "hmro_vs_keda_significant": false
+        },
+        "scale_events": {
+          "hmro": "0.00 [0.00, 0.00]",
+          "hpa": "67.40 [57.48, 77.32]",
+          "keda": "86.80 [75.24, 98.36]",
+          "hmro_vs_hpa_pvalue": 4.646479004364628e-05,
+          "hmro_vs_hpa_significant": true,
+          "hmro_vs_keda_pvalue": 3.1299417105345915e-05,
+          "hmro_vs_keda_significant": true
+        }
+      },
+      "spiky": {
+        "violations": {
+          "hmro": "15.80 [9.63, 21.97]",
+          "hpa": "15.80 [9.63, 21.97]",
+          "keda": "15.80 [9.63, 21.97]",
+          "hmro_vs_hpa_pvalue": NaN,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": NaN,
+          "hmro_vs_keda_significant": false
+        },
+        "over_provision": {
+          "hmro": "20.80 [14.09, 27.51]",
+          "hpa": "19.20 [14.69, 23.71]",
+          "keda": "19.40 [14.46, 24.34]",
+          "hmro_vs_hpa_pvalue": 0.1403573866189944,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": 0.10793882229227657,
+          "hmro_vs_keda_significant": false
+        },
+        "scale_events": {
+          "hmro": "9.80 [9.24, 10.36]",
+          "hpa": "116.40 [103.84, 128.96]",
+          "keda": "140.20 [135.95, 144.45]",
+          "hmro_vs_hpa_pvalue": 1.669273551583174e-05,
+          "hmro_vs_hpa_significant": true,
+          "hmro_vs_keda_pvalue": 8.798824409985291e-08,
+          "hmro_vs_keda_significant": true
+        }
+      },
+      "daily": {
+        "violations": {
+          "hmro": "0.20 [-0.36, 0.76]",
+          "hpa": "0.20 [-0.36, 0.76]",
+          "keda": "0.20 [-0.36, 0.76]",
+          "hmro_vs_hpa_pvalue": NaN,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": NaN,
+          "hmro_vs_keda_significant": false
+        },
+        "over_provision": {
+          "hmro": "3.20 [0.37, 6.03]",
+          "hpa": "4.40 [2.52, 6.28]",
+          "keda": "4.40 [2.52, 6.28]",
+          "hmro_vs_hpa_pvalue": 0.493370693370418,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": 0.493370693370418,
+          "hmro_vs_keda_significant": false
+        },
+        "scale_events": {
+          "hmro": "1.40 [0.29, 2.51]",
+          "hpa": "17.60 [16.18, 19.02]",
+          "keda": "19.80 [16.35, 23.25]",
+          "hmro_vs_hpa_pvalue": 2.50579004990106e-05,
+          "hmro_vs_hpa_significant": true,
+          "hmro_vs_keda_pvalue": 0.0002558661398846663,
+          "hmro_vs_keda_significant": true
+        }
+      },
+      "burst": {
+        "violations": {
+          "hmro": "60.00 [60.00, 60.00]",
+          "hpa": "60.00 [60.00, 60.00]",
+          "keda": "60.00 [60.00, 60.00]",
+          "hmro_vs_hpa_pvalue": NaN,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": NaN,
+          "hmro_vs_keda_significant": false
+        },
+        "over_provision": {
+          "hmro": "0.00 [0.00, 0.00]",
+          "hpa": "0.00 [0.00, 0.00]",
+          "keda": "0.00 [0.00, 0.00]",
+          "hmro_vs_hpa_pvalue": NaN,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": NaN,
+          "hmro_vs_keda_significant": false
+        },
+        "scale_events": {
+          "hmro": "8.00 [8.00, 8.00]",
+          "hpa": "9.80 [8.76, 10.84]",
+          "keda": "9.80 [8.76, 10.84]",
+          "hmro_vs_hpa_pvalue": 0.00858091872192478,
+          "hmro_vs_hpa_significant": true,
+          "hmro_vs_keda_pvalue": 0.00858091872192478,
+          "hmro_vs_keda_significant": true
+        }
+      }
+    }
+  }
+}
