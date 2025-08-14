@@ -7,6 +7,7 @@ import logging
 import numpy as np
 
 from optimizer.config import (
+    DEFAULT_RANDOM_STATE,
     ENSEMBLE_WEIGHT_ARIMA,
     ENSEMBLE_WEIGHT_LINEAR,
     ENSEMBLE_WEIGHT_LSTM,
@@ -69,7 +70,9 @@ class EnsemblePredictor(BasePredictor):
         return np.average(pred_array, axis=0, weights=weights)
 
     @classmethod
-    def create_default(cls) -> EnsemblePredictor:
+    def create_default(
+        cls, random_state: int | None = DEFAULT_RANDOM_STATE
+    ) -> EnsemblePredictor:
         """Create ensemble with default predictors."""
         from .arima import ARIMAPredictor
         from .linear import LinearPredictor
@@ -78,10 +81,14 @@ class EnsemblePredictor(BasePredictor):
 
         ensemble = cls()
         ensemble.add_predictor(LinearPredictor(), weight=ENSEMBLE_WEIGHT_LINEAR)
-        ensemble.add_predictor(RandomForestPredictor(), weight=ENSEMBLE_WEIGHT_RF)
+        ensemble.add_predictor(
+            RandomForestPredictor(random_state=random_state), weight=ENSEMBLE_WEIGHT_RF
+        )
         ensemble.add_predictor(ARIMAPredictor(), weight=ENSEMBLE_WEIGHT_ARIMA)
 
         if PYTORCH_AVAILABLE:
-            ensemble.add_predictor(LSTMPredictor(), weight=ENSEMBLE_WEIGHT_LSTM)
+            ensemble.add_predictor(
+                LSTMPredictor(random_state=random_state), weight=ENSEMBLE_WEIGHT_LSTM
+            )
 
         return ensemble

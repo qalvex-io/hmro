@@ -1,0 +1,94 @@
+{
+  "experiment": "reproducibility_test",
+  "start_time": "2025-08-10T15:31:42.285202",
+  "end_time": "2025-08-10T15:31:43.120580",
+  "duration_seconds": 0.835378,
+  "results": {
+    "raw": {
+      "spiky": {
+        "hpa": {
+          "violations": [
+            10,
+            11,
+            4
+          ],
+          "over_provision": [
+            9,
+            16,
+            18
+          ],
+          "scale_events": [
+            78,
+            79,
+            76
+          ]
+        },
+        "keda": {
+          "violations": [
+            10,
+            11,
+            4
+          ],
+          "over_provision": [
+            9,
+            16,
+            19
+          ],
+          "scale_events": [
+            85,
+            99,
+            94
+          ]
+        },
+        "hmro": {
+          "violations": [
+            10,
+            11,
+            4
+          ],
+          "over_provision": [
+            9,
+            17,
+            23
+          ],
+          "scale_events": [
+            10,
+            10,
+            5
+          ]
+        }
+      }
+    },
+    "analysis": {
+      "spiky": {
+        "violations": {
+          "hmro": "8.33 [-1.07, 17.74]",
+          "hpa": "8.33 [-1.07, 17.74]",
+          "keda": "8.33 [-1.07, 17.74]",
+          "hmro_vs_hpa_pvalue": NaN,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": NaN,
+          "hmro_vs_keda_significant": false
+        },
+        "over_provision": {
+          "hmro": "16.33 [-1.11, 33.78]",
+          "hpa": "14.33 [2.59, 26.07]",
+          "keda": "14.67 [1.92, 27.41]",
+          "hmro_vs_hpa_pvalue": 0.32063377951324257,
+          "hmro_vs_hpa_significant": false,
+          "hmro_vs_keda_pvalue": 0.2998599579859951,
+          "hmro_vs_keda_significant": false
+        },
+        "scale_events": {
+          "hmro": "8.33 [1.16, 15.50]",
+          "hpa": "77.67 [73.87, 81.46]",
+          "keda": "92.67 [75.04, 110.29]",
+          "hmro_vs_hpa_pvalue": 0.00016175808029656355,
+          "hmro_vs_hpa_significant": true,
+          "hmro_vs_keda_pvalue": 0.0030480763874560666,
+          "hmro_vs_keda_significant": true
+        }
+      }
+    }
+  }
+}

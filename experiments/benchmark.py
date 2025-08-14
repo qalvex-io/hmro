@@ -14,7 +14,7 @@ from pathlib import Path
 
 from optimizer.algorithms import HybridOptimizer
 from optimizer.algorithms.proactive import ProactiveOptimizer
-from optimizer.baselines import HPASimulator, ThresholdScaler
+from optimizer.baselines import HPASimulator, KEDASimulator, ThresholdScaler
 
 from .scenarios import (
     generate_burst_load,
@@ -37,6 +37,7 @@ def create_optimizers():
     """Create optimizer instances."""
     return {
         "hpa": HPASimulator(target_cpu=50.0, scale_up_cooldown=0, scale_down_cooldown=0),
+        "keda": KEDASimulator(target_cpu=50.0, scale_up_cooldown=0, scale_down_cooldown=0),
         "threshold": ThresholdScaler(),
         "hmro": HybridOptimizer(),
         "proactive": ProactiveOptimizer(),
