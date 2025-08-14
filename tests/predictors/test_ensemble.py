@@ -44,3 +44,21 @@ class TestEnsemblePredictor:
 
         result = ensemble.predict(np.array([[0]]))
         assert result[0] == 50.0
+
+    def test_create_default_with_random_state(self):
+        """Same random_state should give same results."""
+        np.random.seed(42)
+        X = np.random.rand(20, 5) * 80 + 10
+        y = np.random.rand(20) * 80 + 10
+
+        # Two ensembles with same seed
+        e1 = EnsemblePredictor.create_default(random_state=123)
+        e2 = EnsemblePredictor.create_default(random_state=123)
+
+        e1.fit(X, y)
+        e2.fit(X, y)
+
+        r1 = e1.predict(X[:3])
+        r2 = e2.predict(X[:3])
+
+        np.testing.assert_array_almost_equal(r1, r2)

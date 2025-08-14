@@ -7,6 +7,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2025-08-14
+
+Scientific foundation for dissertation experiments.
+
+### Added
+
+- **Statistical Analysis Module** (`experiments/stats.py`)
+  - Paired t-test for method comparison
+  - 95% confidence intervals
+  - Formatted output with p-values
+
+- **KEDA Simulator** (`optimizer/baselines/keda.py`)
+  - Event-driven autoscaler baseline
+  - Three scaling policies: gradual, aggressive, cautious
+  - Faster cooldowns than HPA
+
+- **Extended Datasets**
+  - 48h Alibaba trace samples (node_4530, node_45098, node_36420)
+  - 72h Google cluster samples (machine_21372228, machine_1578186404)
+
+- **Reproducibility Runner** (`experiments/reproducibility_runner.py`)
+  - Fixed seed experiments across all scenarios
+  - Statistical comparison of HMRO vs baselines
+  - JSON results with confidence intervals
+
+- **Experiment Methodology** (`docs/experiment_methodology.md`)
+  - Statistical analysis procedures
+  - Reproducibility guidelines
+
+### Changed
+
+- Added `random_state` parameter to LSTM and ensemble predictors
+- Integrated KEDA into benchmark suite
+- Added scipy 1.16.1 dependency
+
+### Predictor Benchmark Results
+
+Extended dataset testing reveals predictor performance patterns:
+
+| Dataset | Best Predictor | MAE | Notes |
+|---------|---------------|-----|-------|
+| Google 72h | RF | 0.01-0.07 | 10x better than 12h traces |
+| Alibaba 48h | Linear/RF | 2.4-6.1 | Noisy data, LSTM unstable |
+
+Key findings:
+- Larger datasets significantly improve prediction accuracy
+- LSTM requires 2000+ points to outperform simpler models
+- RF consistently strong across dataset sizes
+- Validates ensemble approach: no single predictor wins all scenarios
+
+### Scaling Comparison Results
+
+HMRO significantly reduces scaling operations vs baselines (p < 0.001):
+- Spiky: 10 ops vs HPA 116, KEDA 140
+- Daily: 1.4 ops vs HPA 18, KEDA 20
+- Stable: 0 ops vs HPA 67, KEDA 87
+
 ## [0.13.0] - 2025-05-25
 
 Adaptive ML for workload-aware prediction.

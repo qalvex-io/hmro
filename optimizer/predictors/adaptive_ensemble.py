@@ -6,6 +6,8 @@ import logging
 
 import numpy as np
 
+from optimizer.config import DEFAULT_RANDOM_STATE
+
 from .base import BasePredictor
 from .classifier import WorkloadClassifier, WorkloadType
 from .ensemble import EnsemblePredictor
@@ -48,16 +50,21 @@ class AdaptiveEnsemblePredictor(BasePredictor):
     and adjusts weights accordingly.
     """
 
-    def __init__(self, classifier_window: int = 20):
+    def __init__(
+        self,
+        classifier_window: int = 20,
+        random_state: int | None = DEFAULT_RANDOM_STATE,
+    ):
         self._ensemble: EnsemblePredictor | None = None
         self._classifier = WorkloadClassifier(window_size=classifier_window)
         self._predictor_names: list[str] = []
         self._current_type: WorkloadType = WorkloadType.STABLE
         self._is_fitted = False
+        self._random_state = random_state
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> None:
         """Train ensemble and initialize classifier with training data."""
-        self._ensemble = EnsemblePredictor.create_default()
+        self._ensemble = EnsemblePredictor.create_default(random_state=self._random_state)
         self._ensemble.fit(X, y)
 
         # Get predictor names for weight mapping
