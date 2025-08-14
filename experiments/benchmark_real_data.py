@@ -97,12 +97,17 @@ def run_real_data_test():
         ("node_4530_36h.csv", "alibaba_4530_36h"),
         ("node_45098_36h.csv", "alibaba_45098_36h"),
         ("node_36420_36h.csv", "alibaba_36420_36h"),
+        ("node_4530_48h.csv", "alibaba_4530_48h"),
+        ("node_45098_48h.csv", "alibaba_45098_48h"),
+        ("node_36420_48h.csv", "alibaba_36420_48h"),
     ]
 
     # Google samples
     google_files = [
         ("machine_376470499483.csv", "google_m1"),
         ("machine_102738905313.csv", "google_m2"),
+        ("machine_21372228_72h.csv", "google_m3_72h"),
+        ("machine_1578186404_72h.csv", "google_m4_72h"),
     ]
 
     # Test Alibaba
